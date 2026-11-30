@@ -246,7 +246,7 @@ const I=(s,e,c,t,j,x)=>({s,e,c,t,j,x});
 const O=(n,s,e,c,t,j,x)=>({n,s,e,c,t,j,x});
 const REG=[
 {sec:"Courts",s:"AI risk score",q:"GUville's courts hear 10 million cases a year, and pretrial release decisions vary widely from judge to judge. A vendor offers an AI risk score to guide those decisions. Adopt it?",
- i:{Y:I(1,0.3,5,-3,-2,"Hearings speed up, but 2,000 court clerk jobs are cut and defense lawyers object to the score."),N:I(-1,-0.2,2,1,1,"Courts hire 1,000 more clerks to manage the backlog. Release decisions stay inconsistent.")},
+ i:{Y:I(1,0.3,5,-3,-2,"Hearings speed up, but 20,000 court clerk jobs are cut and defense lawyers object to the score."),N:I(-1,-0.2,2,1,1,"Courts hire 10,000 more clerks to manage the backlog. Release decisions stay inconsistent.")},
  Y:{s:"Secret formula?",q:"Early results look good, but the vendor won't disclose how the score is calculated, saying that would let people game it. Keep using it?",
   Y:O("The sealed formula",3,1.2,15,-10,-4,"Release decisions become consistent and crime dips slightly. But defendants can't challenge the number that helps decide their freedom, and fewer clerks are needed."),
   N:O("Switching vendors",1,-0.4,20,5,1,"GUville drops the vendor and builds an open tool anyone can inspect. It takes a year and costs $0.4B, and results are weaker during the switch.")},
@@ -254,23 +254,23 @@ const REG=[
   Y:O("Public tool, less accurate",2,0.6,8,3,-1,"Decisions become more consistent and anyone can inspect the tool. But it misjudges more cases than the private tool would have."),
   N:O("Judgment alone",-2,-0.8,3,-2,2,"Judges keep full discretion and courts keep hiring, but outcomes still depend on which judge you draw, and jail costs stay high.")}},
 {sec:"Hiring",s:"AI résumé screen",q:"GUville's 50 largest employers receive 40 million job applications a year. A shared AI screener could cut hiring time from 6 weeks to 1. Allow it?",
- i:{Y:I(0,0.8,40,-2,-15,"Hiring speeds up right away, but 15,000 recruiter jobs are cut."),N:I(0,-0.6,5,1,5,"Employers hire 5,000 more recruiters, and positions stay open longer.")},
+ i:{Y:I(0,0.8,40,-2,-15,"Hiring speeds up right away, but 150,000 recruiter jobs are cut."),N:I(0,-0.6,5,1,5,"Employers hire 50,000 more recruiters, and positions stay open longer.")},
  Y:{s:"Run during fix?",q:"An audit finds the screener slightly favors applicants from wealthier districts. Engineers need a year to fix it, and pausing would slow hiring back to 6 weeks. Keep it running during the fix?",
-  Y:O("Fast and skewed",-1,2.0,120,-8,40,"Hiring stays fast and 40,000 more positions are filled this year. But applicants from poorer districts are quietly screened out, and a discrimination lawsuit follows."),
+  Y:O("Fast and skewed",-1,2.0,120,-8,40,"Hiring stays fast and 400,000 more positions are filled this year. But applicants from poorer districts are quietly screened out, and a discrimination lawsuit follows."),
   N:O("Pause and fix",0,-0.5,140,4,10,"The pause costs $0.5B in unfilled roles. After the fix, the screener is fairer and hiring speeds back up.")},
  N:{s:"Blind screening?",q:"Recruiters average about 7 seconds per résumé, and most applications are never read. AI could hide names, photos and addresses so people screen \"blind\", but recruiters say the extra step slows them down. Use it?",
   Y:O("Blind screening",0,0.3,20,3,8,"Candidates are judged more on skills, but recruiters get through fewer applications a day."),
-  N:O("Business as usual",0,-1.8,5,-1,-20,"Recruiters keep up as best they can. 20,000 roles go unfilled, and referrals decide who gets hired.")}},
-{sec:"Transit",s:"Self-driving buses",q:"GUville Transit can switch 30% of its bus routes to electric self-driving buses. They crashed less than human drivers in trials, but 9,000 driver jobs would be affected. Approve the rollout?",
- i:{Y:I(1,-1.5,-50,-3,-9,"The fleet costs $1.5B and 9,000 drivers get layoff notices. Early routes run smoothly."),N:I(-1,-0.3,40,1,2,"Drivers keep their jobs and GUville hires 2,000 more, but older diesel buses stay in service.")},
+  N:O("Business as usual",0,-1.8,5,-1,-20,"Recruiters keep up as best they can. 200,000 roles go unfilled, and referrals decide who gets hired.")}},
+{sec:"Transit",s:"Self-driving buses",q:"GUville Transit can switch 30% of its bus routes to electric self-driving buses. They crashed less than human drivers in trials, but 90,000 driver jobs would be affected. Approve the rollout?",
+ i:{Y:I(1,-1.5,-50,-3,-9,"The fleet costs $1.5B and 90,000 drivers get layoff notices. Early routes run smoothly."),N:I(-1,-0.3,40,1,2,"Drivers keep their jobs and GUville hires 2,000 more, but older diesel buses stay in service.")},
  Y:{s:"Run in work zones?",q:"The buses perform well except in road-construction zones, where their sensors misread detours. Pulling them from those routes would strand about 400,000 riders a day. Keep them running through work zones?",
   Y:O("Robots through the detours",-2,1.0,-220,-6,-2,"Riders are never stranded, but work-zone crashes injure dozens of people and make national headlines."),
-  N:O("Humans for detours",3,-0.3,-180,2,3,"Human drivers take over on work-zone routes, and 3,000 are rehired. Running two systems costs more, and riders face delays near construction.")},
- N:{s:"Driver-assist?",q:"GUville is 4,000 drivers short and is cutting routes. AI driver-assist (automatic braking and fatigue alerts) would make buses safer, but the drivers' union says it will be used to monitor and discipline drivers. Install it?",
+  N:O("Humans for detours",3,-0.3,-180,2,3,"Human drivers take over on work-zone routes, and 30,000 are rehired. Running two systems costs more, and riders face delays near construction.")},
+ N:{s:"Driver-assist?",q:"GUville is 40,000 drivers short and is cutting routes. AI driver-assist (automatic braking and fatigue alerts) would make buses safer, but the drivers' union says it will be used to monitor and discipline drivers. Install it?",
   Y:O("AI co-pilot",3,0.4,-60,1,-1,"Crashes fall, but some drivers quit over the monitoring and the shortage gets slightly worse."),
   N:O("Route cuts",-2,-0.6,180,-3,1,"Drivers are happy, but routes are cut. More people drive instead, and traffic crashes rise.")}},
 {sec:"Power grid",s:"AI runs the grid",q:"GUville's grid operator wants AI to balance electricity in real time across solar, wind and demand. It would waste far less clean power, but a single software failure could affect millions of people. Give it control?",
- i:{Y:I(-1,-2.0,-300,-2,-3,"Sensors and software cost $2.0B, and 3,000 operator jobs are cut. Clean power is used better from day one."),N:I(-1,-0.2,200,1,1,"Operators keep gas plants on standby just in case.")},
+ i:{Y:I(-1,-2.0,-300,-2,-3,"Sensors and software cost $2.0B, and 30,000 operator jobs are cut. Clean power is used better from day one."),N:I(-1,-0.2,200,1,1,"Operators keep gas plants on standby just in case.")},
  Y:{s:"Auto blackouts?",q:"A new factory district pushes evening demand past supply. The AI can keep everyone powered by restarting old coal plants, or run rolling blackouts that it targets on its own. Let it run the blackouts?",
   Y:O("Algorithmic blackouts",-4,2.0,-2100,-10,-1,"No coal burns. But the AI cuts power where it is cheapest to cut, mostly older, lower-income neighborhoods, where residents on home medical equipment are put at risk."),
   N:O("Coal keeps the lights on",2,-1.2,900,3,2,"Everyone keeps power through the evening peaks, but restarting coal plants causes a burst of emissions and costs $1.2B.")},
@@ -278,15 +278,15 @@ const REG=[
   Y:O("Forecast and approve",-1,1.5,-1100,3,-1,"Much less clean power is wasted, but the approvals slow responses and one outage takes longer to fix."),
   N:O("Manual grid",-2,-0.9,600,-1,2,"Operators keep full control, and gas backup fills the gaps. Emissions and bills rise, and one major outage hits.")}},
 {sec:"Healthcare",s:"AI picks patients",q:"GUville General wants AI to decide which of its 2 million chronically ill patients get into an extra-care program, replacing a 6-week nurse review. Let the AI decide?",
- i:{Y:I(1,-0.4,30,-2,-4,"Setup costs $0.4B, and 4,000 review-nurse roles are cut. Enrollment speeds up immediately."),N:I(-1,-0.2,5,1,3,"GUville General hires 3,000 temporary nurses, but waits keep growing.")},
+ i:{Y:I(1,-0.4,30,-2,-4,"Setup costs $0.4B, and 40,000 review-nurse roles are cut. Enrollment speeds up immediately."),N:I(-1,-0.2,5,1,3,"GUville General hires 30,000 temporary nurses, but waits keep growing.")},
  Y:{s:"Keep cost proxy?",q:"The AI ranks patients by predicted medical cost, because health data is incomplete. That catches many high-need patients but misses some who rarely see doctors. Rebuilding it on health data would leave no program for a year. Keep it as is?",
   Y:O("Cost as a stand-in",2,0.9,60,-7,-1,"Most high-need patients get care quickly. But patients who rarely see doctors, often in poorer districts, are systematically missed."),
   N:O("A year to rebuild",1,-0.6,75,4,2,"The rebuilt model is fairer. But patients wait through the year-long rebuild, and the delay costs $0.6B.")},
  N:{s:"AI advisor?",q:"Nurse review still has a 6-week backlog, and staff are burning out. An AI advisor could flag urgent cases, but nurses tend to defer to AI suggestions over time. Add it?",
   Y:O("Nurse + AI",3,0.5,40,2,-1,"Urgent patients are seen sooner, but audits show nurses overrule the AI less and less."),
-  N:O("Nurses only",-2,-0.8,25,-1,4,"Decisions stay fully human and 4,000 nurses are hired, but waits stay long and burnout rises.")}},
+  N:O("Nurses only",-2,-0.8,25,-1,4,"Decisions stay fully human and 40,000 nurses are hired, but waits stay long and burnout rises.")}},
 {sec:"Education",s:"AI tutors + grading",q:"GUville's schools could give each of their 55 million students an AI tutor and let AI grade homework. Pilots raised test scores, but the program costs $3B and replaces many teaching assistants. Approve it?",
- i:{Y:I(0,-3.0,150,-2,-20,"Devices and licenses cost $3.0B, and 20,000 teaching-assistant jobs are cut."),N:I(0,-0.5,10,1,5,"Schools hire 5,000 more aides, but classes stay crowded.")},
+ i:{Y:I(0,-3.0,150,-2,-20,"Devices and licenses cost $3.0B, and 200,000 teaching-assistant jobs are cut."),N:I(0,-0.5,10,1,5,"Schools hire 50,000 more aides, but classes stay crowded.")},
  Y:{s:"AI polices cheating?",q:"Scores are up, but teachers report students leaning on the AI. The AI can also detect AI-written work, with about a 5% false-accusation rate. Let it handle cheating cases on its own?",
   Y:O("Automated integrity",-1,1.0,200,-8,-10,"Cheating drops and teachers save hours. But about 1 in 20 flagged students is wrongly accused, with no human review, and stressed families file complaints."),
   N:O("Teachers judge cheating",0,0.6,160,3,5,"Teachers review every flag, so there are fewer false accusations, but they lose much of the time the AI saved.")},
@@ -294,12 +294,12 @@ const REG=[
   Y:O("Targeted tutoring",0,1.2,40,-1,2,"Struggling students catch up, but families who were left out push back."),
   N:O("Crowded classrooms",0,-2.5,15,-2,10,"GUville keeps hiring teachers, but slowly. Students fall behind, costing GUville future earnings.")}},
 {sec:"City Hall",s:"AI drafts budget",q:"An AI can draft GUville's $7 trillion yearly budget in days instead of months, optimized for long-term growth. Lawmakers would still vote on it. Let the AI write the draft?",
- i:{Y:I(0,3.0,20,-6,-8,"Waste is cut and funds flow faster, but 8,000 budget-office jobs end, and people ask who elected the algorithm."),N:I(0,-1.0,10,1,1,"Budget fights drag on, and programs are delayed.")},
+ i:{Y:I(0,3.0,20,-6,-8,"Waste is cut and funds flow faster, but 80,000 budget-office jobs end, and people ask who elected the algorithm."),N:I(0,-1.0,10,1,1,"Budget fights drag on, and programs are delayed.")},
  Y:{s:"Approve as written?",q:"The AI's budget passed and growth is up. Its next draft cuts programs with low measured return, like rural clinics and libraries, and lawmakers can't fully explain its reasoning. Approve it as written?",
-  Y:O("Government by algorithm",-3,4.0,-100,-15,-30,"Growth is strong and waste falls. But rural clinics close, communities are less safe, and 30,000 public jobs disappear."),
+  Y:O("Government by algorithm",-3,4.0,-100,-15,-30,"Growth is strong and waste falls. But rural clinics close, communities are less safe, and 300,000 public jobs disappear."),
   N:O("Lawmakers rewrite it",1,2.0,-50,4,-5,"Lawmakers restore key programs and give up some growth. The budget is a month late.")},
  N:{s:"AI audit?",q:"The hand-written budget is 4 months late and full of waste. AI could audit it and publish the wasteful spending, but lawmakers warn the findings could be used politically. Allow the audit?",
-  Y:O("Public AI audit",0,2.5,-80,-2,-6,"$2.5B in waste is cut, and 6,000 jobs tied to those programs end. Political fights over the findings dent trust."),
+  Y:O("Public AI audit",0,2.5,-80,-2,-6,"$2.5B in waste is cut, and 60,000 jobs tied to those programs end. Political fights over the findings dent trust."),
   N:O("Gridlock",-1,-3.0,60,-3,2,"Programs are delayed and waste continues. Trust in government falls.")}}
 ];
 const DIS=[
@@ -307,10 +307,10 @@ const DIS=[
  q:"AI can approve rebuilding permits instantly. In the long term, this will cost about {J} inspection jobs and add about {C} tonnes of CO₂ from rushed, inefficient rebuilding. Approve it?",
  i:{Y:I(3,4.0,800,4,-20,"Permits clear overnight and families start moving home within weeks."),N:I(-3,-3.0,100,-3,5,"Inspectors work by hand. The backlog grows, and shelters overflow.")},
  Y:{s:"Robot crews?",q:"It's working. AI can also deploy autonomous construction crews to rebuild twice as fast. In the long term, this will cost about {J} construction jobs and add about {C} tonnes of CO₂. Deploy them?",
-  Y:O("Rebuilt by machines",5,6.0,3000,6,-150,"The fastest recovery GUville has ever seen. But 150,000 construction workers are left with no work, and the heavy machinery runs day and night."),
+  Y:O("Rebuilt by machines",5,6.0,3000,6,-150,"The fastest recovery GUville has ever seen. But 450,000 construction workers are left with no work, and the heavy machinery runs day and night."),
   N:O("AI permits, human builders",3,3.0,1200,4,-40,"Recovery is fast, and construction crews stay employed, though fewer inspectors are needed going forward.")},
  N:{s:"90-day AI help?",q:"The permit backlog is 6 months. AI could schedule inspections and handle the paperwork for 90 days. In the long term, this will cost about {J} clerical jobs and add about {C} tonnes of CO₂. Use it?",
-  Y:O("90-day assist",2,1.5,300,3,-15,"The backlog clears and families leave shelters sooner, but 15,000 clerical jobs are not coming back."),
+  Y:O("90-day assist",2,1.5,300,3,-15,"The backlog clears and families leave shelters sooner, but 45,000 clerical jobs are not coming back."),
   N:O("The long wait",-5,-5.0,90,-6,10,"Every job is kept, but displaced families spend months in crowded shelters and recovery stalls.")}},
 {w:20,name:"Flash flood",sec:"Flash flood",s:"AI diverts water",dis:true,head:"Flash floods surge through GUville's river valley toward downtown.",
  q:"AI that controls the dams can divert the water onto 2 million acres of farmland and wetlands, saving downtown. In the long term, this will destroy about {J} farm jobs and release about {C} tonnes of CO₂ from drowned wetlands. Divert it?",
@@ -360,14 +360,17 @@ const scaleDis=d=>{const m=MULT[d.name]||1;return {...d,i:{Y:scl(d.i.Y,m),N:scl(
 const fC=kt=>kt>=1000?(+(kt/1000).toFixed(1))+' million':Math.round(kt*1000).toLocaleString('en-US');
 const fill=(str,o)=>str.replace('{J}',Math.round(Math.abs(o.j)*1000).toLocaleString('en-US')).replace('{C}',fC(Math.abs(o.c)));
 const qText=(rd,pth)=>!rd.dis?(pth.length?rd[pth[0]].q:rd.q):pth.length===0?fill(rd.q,rd.i.Y):fill(rd[pth[0]].q,rd[pth[0]].Y);
-const build=()=>{R=REG.slice(0,4).concat([scaleDis(pickDis())],REG.slice(4))};build();
+const jx=(o,k)=>({...o,j:o.j*k});
+const scaleJobs=(d,k)=>({...d,i:{Y:jx(d.i.Y,k),N:jx(d.i.N,k)},Y:{...d.Y,Y:jx(d.Y.Y,k),N:jx(d.Y.N,k)},N:{...d.N,Y:jx(d.N.Y,k),N:jx(d.N.N,k)}});
+/* GUville is US-sized, so job effects are scaled up: x10 in regular rounds, x3 in emergencies (on top of rarity) */
+const build=()=>{const reg=REG.map(d=>scaleJobs(d,10));R=reg.slice(0,4).concat([scaleJobs(scaleDis(pickDis()),3)],reg.slice(4))};build();
 const reset=()=>{S={s:0,e:0,c:0,t:50,j:0};log=[];prev=null};reset();
 const lab=i=>{if(R[i].dis)return 'EMERGENCY';let n=0;for(let k=0;k<=i;k++)if(!R[k].dis)n++;return 'Round '+n};
 const sg=n=>n>0?"+":n<0?"−":"";
 const num=n=>Math.abs(Math.round(n)).toLocaleString('en-US');
 const fS=n=>sg(n)+Math.abs(n)+" pts";
 const fB=n=>sg(n)+"$"+Math.abs(n).toFixed(1)+"B";
-const fJ=k=>sg(k)+num(k*1000);
+const fJ=k=>{const v=Math.abs(k*1000);return sg(k)+(v>=1e6?(+(v/1e6).toFixed(2))+'M':num(v))};
 const fT=kt=>{const a=Math.abs(kt);return (a>=1000?(a/1000).toFixed(1)+"M":num(a*1000))+" t"};
 const fEnv=kt=>{if(!kt)return "$0";const b=Math.abs(kt*1000*SCC/1e9);return (kt>0?"−$":"+$")+(b>=1?b.toFixed(2)+"B":Math.round(b*1000)+"M")};
 const cl=n=>n>0?'pos':n<0?'neg':'zero';
