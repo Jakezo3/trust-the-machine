@@ -94,7 +94,7 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
 .emerg .wheel div{background:#2a0709;border-color:#7a1c22}
 .rounds span.em{background:#5a0f14;color:#fff}
 @media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}.judge{border-left:0;padding-left:0}}
-.wheel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.wheel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
 .wheel div{background:#0a0f26;border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;transition:all .1s}
 .wheel div.on{background:var(--hi);color:#111;border-color:var(--hi)}
 .wheel b{display:block;font-size:17px}.wheel small{font-size:13px;opacity:.8}
@@ -222,6 +222,13 @@ body{background:radial-gradient(ellipse 90% 60% at 50% -8%,#2a3a86 0%,rgba(14,20
 .paper .next{box-shadow:none}
 .mod{background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);border-radius:12px;padding:10px 14px}
 .timer div{transition:width 1s linear,background .3s}
+.wheel.landed div.off{opacity:.25;transform:scale(.94);filter:grayscale(1)}
+.wheel div.on{transform:scale(1.08);box-shadow:0 0 0 4px rgba(255,210,63,.35),0 0 30px rgba(255,210,63,.45)}
+.wheel.landed div.on{background:#ffd23f;color:#111;border-color:#fff;animation:land .6s ease-out}
+.wheel.landed div.on::after{content:"THIS IS IT";display:block;font-size:11px;font-weight:800;letter-spacing:.15em;margin-top:4px}
+@keyframes land{0%{transform:scale(1.25)}100%{transform:scale(1.08)}}
+.dname{font-family:"Archivo Black",sans-serif;font-size:0;color:#ffd23f;text-transform:uppercase;letter-spacing:.04em;line-height:1;text-shadow:0 0 24px rgba(255,210,63,.5)}
+.dname.show{font-size:clamp(40px,7vw,72px);margin:6px 0 4px}
 </style>
 </head>
 <body>
@@ -270,12 +277,12 @@ const REG=[
   Y:O("AI co-pilot",3,0.4,-60,1,-1,"Crashes fall, but some drivers quit over the monitoring and the shortage gets slightly worse."),
   N:O("Route cuts",-2,-0.6,180,-3,1,"Drivers are happy, but routes are cut. More people drive instead, and traffic crashes rise.")}},
 {sec:"Power grid",s:"AI runs the grid",q:"GUville's grid operator wants AI to balance electricity in real time across solar, wind and demand. It would waste far less clean power, but a single software failure could affect millions of people. Give it control?",
- i:{Y:I(-1,-2.0,-300,-2,-3,"Sensors and software cost $2.0B, and 30,000 operator jobs are cut. Clean power is used better from day one."),N:I(-1,-0.2,200,1,1,"Operators keep gas plants on standby just in case.")},
+ i:{Y:I(-1,-2.0,-300,-2,-3,"Sensors, software and data centers cost $2.0B, and 30,000 operator jobs are cut. Clean power is used better, but the AI's data centers draw huge amounts of electricity."),N:I(-1,-0.2,200,1,1,"Operators keep gas plants on standby just in case.")},
  Y:{s:"Auto blackouts?",q:"A new factory district pushes evening demand past supply. The AI can keep everyone powered by restarting old coal plants, or run rolling blackouts that it targets on its own. Let it run the blackouts?",
-  Y:O("Algorithmic blackouts",-4,2.0,-2100,-10,-1,"No coal burns. But the AI cuts power where it is cheapest to cut, mostly older, lower-income neighborhoods, where residents on home medical equipment are put at risk."),
+  Y:O("Algorithmic blackouts",-4,2.0,-2100,-10,-1,"No coal burns, but the AI's data centers stay on at full power. The AI cuts power where it is cheapest to cut, mostly older, lower-income neighborhoods, where residents on home medical equipment are put at risk."),
   N:O("Coal keeps the lights on",2,-1.2,900,3,2,"Everyone keeps power through the evening peaks, but restarting coal plants causes a burst of emissions and costs $1.2B.")},
  N:{s:"Forecast + approve?",q:"Under manual control, clean power is regularly wasted when supply spikes. AI could forecast and recommend moves for operators to approve, but operators say reviewing every recommendation will slow emergency responses. Use it?",
-  Y:O("Forecast and approve",-1,1.5,-1100,3,-1,"Much less clean power is wasted, but the approvals slow responses and one outage takes longer to fix."),
+  Y:O("Forecast and approve",-1,1.5,-1100,3,-1,"Less clean power is wasted, but the AI's data centers use more energy than it saves, and the approvals slow responses and one outage takes longer to fix."),
   N:O("Manual grid",-2,-0.9,600,-1,2,"Operators keep full control, and gas backup fills the gaps. Emissions and bills rise, and one major outage hits.")}},
 {sec:"Healthcare",s:"AI picks patients",q:"GUville General wants AI to decide which of its 2 million chronically ill patients get into an extra-care program, replacing a 6-week nurse review. Let the AI decide?",
  i:{Y:I(1,-0.4,30,-2,-4,"Setup costs $0.4B, and 40,000 review-nurse roles are cut. Enrollment speeds up immediately."),N:I(-1,-0.2,5,1,3,"GUville General hires 30,000 temporary nurses, but waits keep growing.")},
@@ -433,11 +440,11 @@ function intro(){
 }
 function start(){revealed=false;if(!R[r].dis)return q();board();
   $("view").innerHTML=`<div class="card solo emerg"><div class="siren">EMERGENCY!!</div>
-   <h2 class="q big">Disaster strikes GUville</h2>
-   <div class="wheel">${DIS.map((d,i)=>`<div id="w${i}"><b>${esc(d.name)}</b></div>`).join('')}</div>
+   <h2 class="q big">Disaster strikes GUville</h2><div class="dname" id="dname" aria-live="polite"></div>
+   <div class="wheel" id="wheel">${DIS.map((d,i)=>`<div id="w${i}"><b>${esc(d.name)}</b></div>`).join('')}</div>
    <p id="head" class="headline"></p><button class="next hidden" id="nx">Respond →</button></div>`;
-  const fin=DIS.indexOf(R[r]),reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;let k=0,steps=reduce?0:15+fin;
-  const land=()=>{DIS.forEach((_,i)=>$("w"+i).classList.toggle('on',i===fin));revealed=true;board();$("head").textContent=R[r].head;$("nx").classList.remove('hidden');$("nx").onclick=q;$("nx").focus()};
+  const fin=DIS.findIndex(d=>d.name===R[r].name),reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;let k=0,steps=reduce?0:15+fin;
+  const land=()=>{DIS.forEach((_,i)=>{$("w"+i).classList.toggle('on',i===fin);$("w"+i).classList.toggle('off',i!==fin)});$("wheel").classList.add('landed');$("dname").textContent=R[r].name;$("dname").classList.add('show');revealed=true;board();$("head").textContent=R[r].head;$("nx").classList.remove('hidden');$("nx").onclick=q;$("nx").focus()};
   if(!steps)return land();
   const iv=setInterval(()=>{DIS.forEach((_,i)=>$("w"+i).classList.toggle('on',i===k%DIS.length));if(++k>steps){clearInterval(iv);land()}},120);
 }
@@ -459,10 +466,12 @@ function q(){
   startT();
 }
 const apply=m=>{S.s+=m.s;S.e=+(S.e+m.e).toFixed(2);S.c+=m.c;S.j+=m.j;S.t=Math.max(0,Math.min(100,S.t+m.t))};
-const tiles=m=>{const L=[["s","Safety",fS(m.s),cl(m.s),""],["e","Economy",fB(m.e),cl(m.e),""],["c","Environment",fEnv(m.c),cl(-m.c),m.c?fT(m.c)+' CO₂ '+(m.c>0?'added':'avoided'):'no change'],["j","Jobs",fJ(m.j),cl(m.j),""],["t","Public trust",sg(m.t)+Math.abs(m.t)+" pts",cl(m.t),""]];
+const tiles=m=>{const L=[["s","Safety",fS(m.s),cl(m.s),""],["e","Economy",fB(m.e),cl(m.e),""],["c","Environment",fEnv(m.c),cl(-m.c),m.c?fT(m.c)+' CO₂ '+(m.c>0?'added':'avoided')+(m.ai?', incl. AI data centers':''):'no change'],["j","Jobs",fJ(m.j),cl(m.j),""],["t","Public trust",sg(m.t)+Math.abs(m.t)+" pts",cl(m.t),""]];
   return `<div class="res">${L.map(([k,l,v,c,sm])=>`<div class="r-${c}">${ic(k)}<b>${l}</b><span>${v}</span>${sm?`<small>${sm}</small>`:''}</div>`).join('')}</div>`};
+const AIC=100;/* thousand tonnes CO2 from AI data centers per YES vote */
+const aiUse=m=>({...m,c:Math.max(m.c,0)+AIC,ai:1});
 function impact(k){
-  const m=R[r].i[k];apply(m);board();
+  const m=k==='Y'?aiUse(R[r].i[k]):R[r].i[k];apply(m);board();
   $("view").innerHTML=`<div class="card out solo glass">
    <div class="stamp">Immediate impact</div><div class="sector">${lab(r)} · ${esc(R[r].sec)} · You voted ${k==='Y'?'YES':'NO'}</div>
    <h2>${k==='Y'?'You said yes.':'You said no.'}</h2><p class="story">${esc(m.x)}</p>${tiles(m)}
@@ -473,7 +482,7 @@ function pick(k){
   stopT();if(r<0||r>=R.length||path.length>=2)return;path.push(k);
   if(path.length<2)return impact(k);
   const o=R[r][path[0]][path[1]],ai=path.includes('Y');
-  const m={...o};let mod='';
+  const m=k==='Y'?aiUse(o):{...o};let mod='';
   if(!R[r].dis&&ai&&m.e>0&&S.t<40){m.e=+(m.e*0.7).toFixed(2);mod=`Low public trust (${S.t}%): many residents opted out, so the AI's economic gain shrank by 30%.`}
   else if(!R[r].dis&&ai&&m.e>0&&S.t>=60){m.e=+(m.e*1.2).toFixed(2);mod=`High public trust (${S.t}%): fast adoption grew the AI's economic gain by 20%.`}
   apply(m);log.push({p:path.join(''),dis:!!R[r].dis});out(o,m,mod);
