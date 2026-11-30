@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust the Machine? GUville</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&family=Playfair+Display:wght@900&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: game show at night — loud and quick, but the consequences for GUville land hard
+   IDEA: a live quiz stage where each vote walks GUville down a branching decision ladder
+   PICTURE: the round's flowchart, revealed only as the room chooses (YES left, NO right)
+   COLOUR and TYPE: stage ink #0e1430, YES blue #2f6bff, NO red #e5483d, spotlight yellow #ffd23f; Archivo Black + Archivo
+   LAYOUT: four-score city board, question + two-button deck, tree beside; outcome card replaces buttons */
+:root{color-scheme:dark;--bg:#0e1430;--panel:#18204a;--line:#2c3770;--ink:#f3f5ff;--mute:#aab3dd;--yes:#2f6bff;--no:#e5483d;--hi:#ffd23f;--good:#3ccf8e;--bad:#ff7a70}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h1{font-size:clamp(26px,4vw,40px)}
+.top h1 span{color:var(--hi)}
+.tabs{display:flex;gap:8px}
+.tabs button{background:var(--panel);color:var(--ink);padding:0 16px;border:1px solid var(--line)}
+.tabs button[aria-pressed=true]{background:var(--hi);color:#111;border-color:var(--hi)}
+.rounds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rounds span{padding:6px 10px;border-radius:999px;background:var(--panel);font-size:13px;color:var(--mute)}
+.rounds span.on{background:var(--hi);color:#111;font-weight:700}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.tile{background:var(--panel);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.tile .v{font-family:"Archivo Black",sans-serif;font-size:clamp(20px,2.4vw,28px);line-height:1.1;margin:4px 0 2px;white-space:nowrap}
+.tile small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--panel);border-radius:20px;padding:clamp(18px,2.5vw,30px)}
+.sector{color:var(--hi);font-weight:700;font-size:14px}
+.prev{background:#0a0f26;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14px;color:var(--mute)}
+.q{font-size:clamp(22px,2.6vw,32px);margin:10px 0 16px}
+.timer{height:8px;background:#0a0f26;border-radius:4px;overflow:hidden;margin-bottom:6px}
+.timer div{height:100%;background:var(--hi);width:100%;transition:width 1s linear}
+.tline{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:16px}
+.tline button{background:none;color:var(--mute);min-height:28px;padding:0 6px;text-decoration:underline}
+.deck{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.deck button{color:#fff;font-family:"Archivo Black",sans-serif;font-size:clamp(28px,3.4vw,40px);padding:26px 12px;box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .1s}
+.deck button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.yes{background:var(--yes)}.no{background:var(--no)}
+.fig svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.out h2{font-size:clamp(24px,2.8vw,34px);margin:6px 0 14px}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.res div{background:#0a0f26;border-radius:12px;padding:12px}
+.res b{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.res b span{white-space:nowrap}
+.res p{margin:6px 0 0;font-size:15px;line-height:1.45}
+.pos{color:var(--good)!important}.neg{color:var(--bad)!important}.zero{color:var(--mute)}
+.mod{margin-top:12px;font-size:14px;color:var(--hi)}
+.ask{background:#0a0f26;border-radius:12px;padding:12px 14px;margin-top:14px;font-weight:600}
+.next{background:var(--hi);color:#111;font-weight:700;padding:0 22px;margin-top:18px}
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+.intro h2{font-size:clamp(30px,4.5vw,50px);margin-bottom:14px}
+.intro p{max-width:62ch;color:var(--mute)}
+.intro p b{color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
+.facts div{background:#0a0f26;border-radius:12px;padding:12px}
+.stat{font-family:"Archivo Black",sans-serif;font-size:clamp(26px,3.4vw,38px);color:var(--hi);line-height:1}
+.facts small{color:var(--mute);font-size:13px}
+.rules{display:grid;gap:10px;margin:16px 0}
+.rules div{display:flex;gap:12px;align-items:center;background:#0a0f26;border-radius:12px;padding:10px 14px}
+.chip{flex:none;color:#fff;border-radius:8px;padding:4px 10px;font-weight:700}
+.map{display:grid;gap:18px}
+.map .card h3{font-size:20px;margin-bottom:4px}
+.map .card p{color:var(--mute);margin:0 0 10px;font-size:15px}
+.note{font-size:13px;color:var(--mute);margin-top:22px;max-width:90ch}
+.hidden{display:none!important}
+.solo{max-width:920px;margin:0 auto}
+.front{max-width:980px;margin:0 auto;background:#f4f1e8;color:#16181f;border-radius:6px;padding:clamp(20px,4vw,48px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.mast{text-align:center;border-bottom:4px double #16181f;padding-bottom:12px;margin-bottom:20px}
+.mast h2{font-size:clamp(36px,7vw,72px);letter-spacing:-.01em;margin:6px 0}
+.mast span{font-size:13px;color:#4b4f5e;font-weight:600}
+.lead{font-size:clamp(28px,4.2vw,46px);margin:0 0 18px}.lead em{font-style:normal;background:var(--hi);padding:0 .15em}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;border-top:1px solid #c9c4b6;padding-top:16px}
+.deck{font-size:18px;margin:0;line-height:1.6}
+.judge{border-left:1px solid #c9c4b6;padding-left:20px}
+.judge b{font-family:"Archivo Black",sans-serif;font-weight:400}.judge ul{margin:8px 0 0;padding-left:18px}.judge li{margin:4px 0}
+.how{color:#4b4f5e;margin:20px 0 0;border-top:1px solid #c9c4b6;padding-top:14px}
+.front .next{background:#16181f;color:#fff}
+.emerg{background:#5a0f14;border:3px solid #ff3b3b;animation:pulse 1s ease-in-out 4}
+.siren{font-family:"Archivo Black",sans-serif;font-size:clamp(34px,6vw,64px);color:#ff4d4d;letter-spacing:.02em;line-height:1;margin-bottom:8px;animation:blink .5s steps(2) 8}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,59,59,.25)}}
+@keyframes blink{50%{opacity:.25}}
+.emerg .wheel div{background:#2a0709;border-color:#7a1c22}
+.rounds span.em{background:#5a0f14;color:#fff}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}.judge{border-left:0;padding-left:0}}
+.wheel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.wheel div{background:#0a0f26;border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;transition:all .1s}
+.wheel div.on{background:var(--hi);color:#111;border-color:var(--hi)}
+.wheel b{display:block;font-size:17px}.wheel small{font-size:13px;opacity:.8}
+.headline{font-size:clamp(18px,2vw,22px);font-weight:700;min-height:1.6em;margin:0}
+@media(max-width:600px){.wheel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.stage,.intro{grid-template-columns:minmax(0,1fr)}}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.res{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.res div{background:#0a0f26;border-radius:12px;padding:10px 12px}
+.res b{display:block;font-size:13px;color:var(--mute)}
+.res span{display:block;font-family:"Archivo Black",sans-serif;font-size:20px;white-space:nowrap;margin-top:2px}
+.res small{display:block;font-size:12px;color:var(--mute)}
+.story{margin:0;max-width:70ch;font-size:17px}
+.emq{border:2px solid #ff3b3b}
+.report .lead{text-align:center}
+.gauge{margin:10px auto 0;max-width:760px}
+.gtrack{position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,var(--no),var(--hi) 50%,var(--yes))}
+.gtrack i{position:absolute;top:-8px;width:6px;height:34px;margin-left:-3px;background:#16181f;border-radius:3px;box-shadow:0 0 0 3px #f4f1e8}
+.glabels{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:10px}
+.finals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0}
+.finals div{border:2px solid #c9c4b6;border-radius:12px;padding:12px;text-align:center;background:#fff}
+.finals div.neg{border-color:#d9342b;background:#fde8e6}.finals div.pos{border-color:#1f9d63;background:#e5f6ee}
+.finals b{display:block;font-size:13px}.finals span{display:block;font-family:"Archivo Black",sans-serif;font-size:clamp(18px,2.2vw,26px);white-space:nowrap;margin:4px 0}
+.finals small{font-size:12px;color:#4b4f5e}
+.report .neg{color:#c42a21!important}.report .pos{color:#13804e!important}.report .finals div{color:#16181f!important}
+.finals div.neg span{color:#c42a21}.finals div.pos span{color:#13804e}
+.sub{font-size:20px;margin:18px 0 6px}
+.eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.eq div{border-radius:12px;padding:12px;background:#fff;border:2px solid #c9c4b6}
+.eq.bad div{border-color:#d9342b;background:#fde8e6}.eq.good div{border-color:#1f9d63;background:#e5f6ee}
+.eq span{display:block;font-family:"Archivo Black",sans-serif;font-size:22px}.eq.bad span{color:#c42a21}.eq.good span{color:#13804e}
+.eq small{font-size:13px;color:#4b4f5e}
+@media(max-width:820px){.res,.finals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.res,.finals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.paper{background:#eadcb8;background-image:radial-gradient(rgba(90,70,30,.08) 1px,transparent 1px);background-size:4px 4px;color:#1d1a14;font-family:"Old Standard TT",Georgia,serif;border-radius:2px;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 120px rgba(110,75,25,.35)}
+.paper,.paper .kicker,.paper .lede{font-family:"IM Fell English","Old Standard TT",Georgia,serif}
+.paper .lead{text-shadow:0 0 1px rgba(29,26,20,.5)}
+.ear span{border:1px solid #1d1a14;padding:2px 8px;font-family:"IM Fell English SC",serif;font-style:normal}
+.paper .mast{border-bottom:0;margin-bottom:0}
+.paper .mast h2{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:clamp(40px,8vw,86px);letter-spacing:.01em;line-height:1;text-shadow:0 0 1px rgba(29,26,20,.6)}
+.estab{font-family:"IM Fell English SC",serif;font-size:14px;letter-spacing:.2em;margin-top:4px}
+.orn{text-align:center;font-size:18px;letter-spacing:.6em;margin:10px 0 2px;color:#3a3226}
+.ear{display:flex;justify-content:space-between;font-size:13px;font-style:italic;border-bottom:1px solid #1d1a14;padding-bottom:6px;margin-bottom:10px}
+.dateline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:3px double #1d1a14;border-bottom:3px double #1d1a14;padding:5px 0;margin-top:10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.extra{text-align:center;font-family:"Old Standard TT",serif;font-weight:700;font-size:15px;letter-spacing:.3em;margin:14px 0 4px}
+.paper .lead{font-family:"Old Standard TT",Georgia,serif;font-weight:700;text-align:center;font-size:clamp(28px,4.6vw,52px);letter-spacing:.01em;line-height:1.05;margin:4px 0 8px}
+.kicker{text-align:center;font-style:italic;font-size:18px;margin:0 0 16px}
+.cols3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0;align-items:start;border-top:1px solid #1d1a14;padding-top:14px}
+.cols3>*{padding:0 16px;border-left:1px solid #1d1a14}.cols3>*:first-child{border-left:0;padding-left:0}
+.paper .lede{font-size:17px;line-height:1.6;text-align:left;margin:0}
+.paper .judge ul{margin:8px 0 0;padding-left:18px}.paper .judge li{line-height:1.6}
+.dropcap::first-letter{float:left;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:64px;line-height:.8;padding:6px 8px 0 0}
+.paper .judge{border-left:1px solid #1d1a14}.paper .judge b{font-family:"Old Standard TT",serif;font-weight:700;letter-spacing:.08em;font-size:14px}
+.paper .judge p{margin:8px 0 0;font-size:15px}.paper .judge li{font-size:15px}
+.paper .next{background:#1d1a14;color:#efe6cf;font-family:"Old Standard TT",serif;font-weight:700;letter-spacing:.05em;border-radius:2px;margin-top:20px}
+.paper .next.ghost{background:transparent;color:#1d1a14;border:2px solid #1d1a14}
+.paper .glabels{font-family:"Old Standard TT",serif}
+.paper .gtrack i{background:#1d1a14;box-shadow:0 0 0 3px #efe6cf}
+.heads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 0}
+.heads div{border:2px solid #1d1a14;padding:14px;text-align:center;background:rgba(255,255,255,.35)}
+.heads span{display:block;font-weight:700;font-size:clamp(22px,3vw,34px);line-height:1.1}
+.heads small{font-style:italic;font-size:14px}
+.heads .neg{border-color:#c42a21;background:#f6d6cf}.heads .neg span{color:#c42a21}
+.heads .pos{border-color:#13804e;background:#d6ebdc}.heads .pos span{color:#13804e}
+.paper .finals div{background:rgba(255,255,255,.35);border-radius:2px;border-color:#1d1a14}
+.paper .finals div.neg{background:#f6d6cf;border-color:#c42a21}.paper .finals div.pos{background:#d6ebdc;border-color:#13804e}
+.paper .finals span{font-family:"Old Standard TT",serif;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.fine{font-size:12px;font-style:italic;color:#5a5243;margin:14px 0 0;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(5,8,20,.7);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto;z-index:10}
+.sheet{position:relative;max-width:900px;width:100%;padding:clamp(20px,4vw,40px)}
+.x{position:absolute;top:10px;right:12px;background:none;font-size:30px;width:44px;color:#1d1a14}
+.viz{border-top:1px solid #1d1a14;padding:14px 0}
+.viz h3{font-family:"Old Standard TT",serif;font-weight:700;font-size:22px}
+.viz p{margin:4px 0 8px;font-style:italic;font-size:15px}
+.icons{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
+@media(max-width:700px){.cols3{grid-template-columns:minmax(0,1fr)}.cols3>*{border-left:0;padding:0;margin-bottom:12px}.heads{grid-template-columns:minmax(0,1fr)}}
+.qstage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.qcard{display:flex;flex-direction:column;background:linear-gradient(160deg,#1c2552,#141b3f);border:1px solid #2c3770;position:relative;overflow:hidden}
+.qcard::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.12),transparent 70%);pointer-events:none}
+.qtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{background:var(--hi);color:#111;font-weight:800;font-size:13px;padding:5px 10px;border-radius:8px;letter-spacing:.04em}
+.badge.red{background:#ff3b3b;color:#fff}
+.qsec{font-family:"Archivo Black",sans-serif;font-size:18px}
+.qstep{margin-left:auto;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.qcard .q{font-size:clamp(22px,2.3vw,30px);line-height:1.2;margin:18px 0 auto;padding-bottom:20px}
+.qcard .headline{margin:12px 0 0;color:#ffb3ad}
+.qcard .tline{margin:0 0 6px}.qcard .timer{margin-bottom:16px;height:6px}
+.deck button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;border-radius:18px;transition:transform .12s,box-shadow .12s,filter .12s}
+.deck button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.deck .yes{background:linear-gradient(180deg,#4a80ff,#2457e0);box-shadow:0 6px 0 #173a9a}
+.deck .no{background:linear-gradient(180deg,#f05a4f,#c9352b);box-shadow:0 6px 0 #8c1f18}
+.mapcard{padding:10px;display:flex;align-items:center;background:#141a20;border:1px solid #3a3626}
+.gumap{width:100%;height:auto;display:block;border-radius:12px}
+.mapbig{max-width:1000px;margin:0 auto;background:#141a20;border:1px solid #3a3626}
+.maptitle{text-align:center;margin-bottom:10px}.maptitle h2{font-size:clamp(34px,5vw,54px);color:#e7d49a;letter-spacing:.3em}.maptitle span{color:#a99a6a;letter-spacing:.25em;font-size:13px;text-transform:uppercase}
+.mapnote{text-align:center;color:#8c8466;font-size:13px;margin:8px 0 0}
+@media(max-width:860px){.qstage{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Trust the <span>Machine?</span></h1>
+    <div class="tabs"><button id="tPlay" aria-pressed="true">Game</button><button id="tGmap" aria-pressed="false">Map of GUville</button><button id="tMap" aria-pressed="false" class="hidden">Full flowchart</button></div>
+  </div>
+  <div id="play">
+    <div class="rounds" id="rounds"></div>
+    <div class="board" id="board"></div>
+    <div id="view"></div>
+  </div>
+  <div id="mapv" class="map hidden"></div>
+  <div id="gmapv" class="hidden"></div>
+  <div id="modal" class="modal hidden"></div>
+  <p class="note">GUville is a fictional city, and every outcome is invented: each is a plausible result of the choices made, not a real event. Environmental cost prices carbon at $190 per tonne of CO₂. Year-end comparisons are approximate.</p>
+</div>
+<script>
+{
+/* s = safety points; e = $B gained(+)/lost(-); c = thousand tonnes CO2 added(+)/avoided(-); t = trust pts; j = thousands of jobs */
+const I=(s,e,c,t,j,x)=>({s,e,c,t,j,x});
+const O=(n,s,e,c,t,j,x)=>({n,s,e,c,t,j,x});
+const REG=[
+{sec:"Courts",s:"AI risk score",q:"GUville's courts hear 10 million cases a year, and pretrial release decisions vary widely from judge to judge. A vendor offers an AI risk score to guide those decisions. Adopt it?",
+ i:{Y:I(1,0.3,5,-3,-2,"Hearings speed up, but 2,000 court clerk jobs are cut and defense lawyers object to the score."),N:I(-1,-0.2,2,1,1,"Courts hire 1,000 more clerks to manage the backlog. Release decisions stay inconsistent.")},
+ Y:{s:"Secret formula?",q:"Early results look good, but the vendor won't disclose how the score is calculated, saying that would let people game it. Keep using it?",
+  Y:O("The sealed formula",3,1.2,15,-10,-4,"Release decisions become consistent and crime dips slightly. But defendants can't challenge the number that helps decide their freedom, and fewer clerks are needed."),
+  N:O("Switching vendors",1,-0.4,20,5,1,"GUville drops the vendor and builds an open tool anyone can inspect. It takes a year and costs $0.4B, and results are weaker during the switch.")},
+ N:{s:"Public tool?",q:"Without a tool, release rates vary up to 3x between judges. A free, fully public scoring tool exists, but it is less accurate than the private one. Use it as one input for judges?",
+  Y:O("Public tool, less accurate",2,0.6,8,3,-1,"Decisions become more consistent and anyone can inspect the tool. But it misjudges more cases than the private tool would have."),
+  N:O("Judgment alone",-2,-0.8,3,-2,2,"Judges keep full discretion and courts keep hiring, but outcomes still depend on which judge you draw, and jail costs stay high.")}},
+{sec:"Hiring",s:"AI résumé screen",q:"GUville's 50 largest employers receive 40 million job applications a year. A shared AI screener could cut hiring time from 6 weeks to 1. Allow it?",
+ i:{Y:I(0,0.8,40,-2,-15,"Hiring speeds up right away, but 15,000 recruiter jobs are cut."),N:I(0,-0.6,5,1,5,"Employers hire 5,000 more recruiters, and positions stay open longer.")},
+ Y:{s:"Run during fix?",q:"An audit finds the screener slightly favors applicants from wealthier districts. Engineers need a year to fix it, and pausing would slow hiring back to 6 weeks. Keep it running during the fix?",
+  Y:O("Fast and skewed",-1,2.0,120,-8,40,"Hiring stays fast and 40,000 more positions are filled this year. But applicants from poorer districts are quietly screened out, and a discrimination lawsuit follows."),
+  N:O("Pause and fix",0,-0.5,140,4,10,"The pause costs $0.5B in unfilled roles. After the fix, the screener is fairer and hiring speeds back up.")},
+ N:{s:"Blind screening?",q:"Recruiters average about 7 seconds per résumé, and most applications are never read. AI could hide names, photos and addresses so people screen \"blind\", but recruiters say the extra step slows them down. Use it?",
+  Y:O("Blind screening",0,0.3,20,3,8,"Candidates are judged more on skills, but recruiters get through fewer applications a day."),
+  N:O("Business as usual",0,-1.8,5,-1,-20,"Recruiters keep up as best they can. 20,000 roles go unfilled, and referrals decide who gets hired.")}},
+{sec:"Transit",s:"Self-driving buses",q:"GUville Transit can switch 30% of its bus routes to electric self-driving buses. They crashed less than human drivers in trials, but 9,000 driver jobs would be affected. Approve the rollout?",
+ i:{Y:I(1,-1.5,-50,-3,-9,"The fleet costs $1.5B and 9,000 drivers get layoff notices. Early routes run smoothly."),N:I(-1,-0.3,40,1,2,"Drivers keep their jobs and GUville hires 2,000 more, but older diesel buses stay in service.")},
+ Y:{s:"Run in work zones?",q:"The buses perform well except in road-construction zones, where their sensors misread detours. Pulling them from those routes would strand about 400,000 riders a day. Keep them running through work zones?",
+  Y:O("Robots through the detours",-2,1.0,-220,-6,-2,"Riders are never stranded, but work-zone crashes injure dozens of people and make national headlines."),
+  N:O("Humans for detours",3,-0.3,-180,2,3,"Human drivers take over on work-zone routes, and 3,000 are rehired. Running two systems costs more, and riders face delays near construction.")},
+ N:{s:"Driver-assist?",q:"GUville is 4,000 drivers short and is cutting routes. AI driver-assist (automatic braking and fatigue alerts) would make buses safer, but the drivers' union says it will be used to monitor and discipline drivers. Install it?",
+  Y:O("AI co-pilot",3,0.4,-60,1,-1,"Crashes fall, but some drivers quit over the monitoring and the shortage gets slightly worse."),
+  N:O("Route cuts",-2,-0.6,180,-3,1,"Drivers are happy, but routes are cut. More people drive instead, and traffic crashes rise.")}},
+{sec:"Power grid",s:"AI runs the grid",q:"GUville's grid operator wants AI to balance electricity in real time across solar, wind and demand. It would waste far less clean power, but a single software failure could affect millions of people. Give it control?",
+ i:{Y:I(-1,-2.0,-300,-2,-3,"Sensors and software cost $2.0B, and 3,000 operator jobs are cut. Clean power is used better from day one."),N:I(-1,-0.2,200,1,1,"Operators keep gas plants on standby just in case.")},
+ Y:{s:"Auto blackouts?",q:"A new factory district pushes evening demand past supply. The AI can keep everyone powered by restarting old coal plants, or run rolling blackouts that it targets on its own. Let it run the blackouts?",
+  Y:O("Algorithmic blackouts",-4,2.0,-2100,-10,-1,"No coal burns. But the AI cuts power where it is cheapest to cut, mostly older, lower-income neighborhoods, where residents on home medical equipment are put at risk."),
+  N:O("Coal keeps the lights on",2,-1.2,900,3,2,"Everyone keeps power through the evening peaks, but restarting coal plants causes a burst of emissions and costs $1.2B.")},
+ N:{s:"Forecast + approve?",q:"Under manual control, clean power is regularly wasted when supply spikes. AI could forecast and recommend moves for operators to approve, but operators say reviewing every recommendation will slow emergency responses. Use it?",
+  Y:O("Forecast and approve",-1,1.5,-1100,3,-1,"Much less clean power is wasted, but the approvals slow responses and one outage takes longer to fix."),
+  N:O("Manual grid",-2,-0.9,600,-1,2,"Operators keep full control, and gas backup fills the gaps. Emissions and bills rise, and one major outage hits.")}},
+{sec:"Healthcare",s:"AI picks patients",q:"GUville General wants AI to decide which of its 2 million chronically ill patients get into an extra-care program, replacing a 6-week nurse review. Let the AI decide?",
+ i:{Y:I(1,-0.4,30,-2,-4,"Setup costs $0.4B, and 4,000 review-nurse roles are cut. Enrollment speeds up immediately."),N:I(-1,-0.2,5,1,3,"GUville General hires 3,000 temporary nurses, but waits keep growing.")},
+ Y:{s:"Keep cost proxy?",q:"The AI ranks patients by predicted medical cost, because health data is incomplete. That catches many high-need patients but misses some who rarely see doctors. Rebuilding it on health data would leave no program for a year. Keep it as is?",
+  Y:O("Cost as a stand-in",2,0.9,60,-7,-1,"Most high-need patients get care quickly. But patients who rarely see doctors, often in poorer districts, are systematically missed."),
+  N:O("A year to rebuild",1,-0.6,75,4,2,"The rebuilt model is fairer. But patients wait through the year-long rebuild, and the delay costs $0.6B.")},
+ N:{s:"AI advisor?",q:"Nurse review still has a 6-week backlog, and staff are burning out. An AI advisor could flag urgent cases, but nurses tend to defer to AI suggestions over time. Add it?",
+  Y:O("Nurse + AI",3,0.5,40,2,-1,"Urgent patients are seen sooner, but audits show nurses overrule the AI less and less."),
+  N:O("Nurses only",-2,-0.8,25,-1,4,"Decisions stay fully human and 4,000 nurses are hired, but waits stay long and burnout rises.")}},
+{sec:"Education",s:"AI tutors + grading",q:"GUville's schools could give each of their 55 million students an AI tutor and let AI grade homework. Pilots raised test scores, but the program costs $3B and replaces many teaching assistants. Approve it?",
+ i:{Y:I(0,-3.0,150,-2,-20,"Devices and licenses cost $3.0B, and 20,000 teaching-assistant jobs are cut."),N:I(0,-0.5,10,1,5,"Schools hire 5,000 more aides, but classes stay crowded.")},
+ Y:{s:"AI polices cheating?",q:"Scores are up, but teachers report students leaning on the AI. The AI can also detect AI-written work, with about a 5% false-accusation rate. Let it handle cheating cases on its own?",
+  Y:O("Automated integrity",-1,1.0,200,-8,-10,"Cheating drops and teachers save hours. But about 1 in 20 flagged students is wrongly accused, with no human review, and stressed families file complaints."),
+  N:O("Teachers judge cheating",0,0.6,160,3,5,"Teachers review every flag, so there are fewer false accusations, but they lose much of the time the AI saved.")},
+ N:{s:"Tutor those behind?",q:"GUville is short 300,000 teachers and class sizes have hit 40. AI tutors could be offered only to students who are falling behind, though other parents call that unequal. Do it?",
+  Y:O("Targeted tutoring",0,1.2,40,-1,2,"Struggling students catch up, but families who were left out push back."),
+  N:O("Crowded classrooms",0,-2.5,15,-2,10,"GUville keeps hiring teachers, but slowly. Students fall behind, costing GUville future earnings.")}},
+{sec:"City Hall",s:"AI drafts budget",q:"An AI can draft GUville's $7 trillion yearly budget in days instead of months, optimized for long-term growth. Lawmakers would still vote on it. Let the AI write the draft?",
+ i:{Y:I(0,3.0,20,-6,-8,"Waste is cut and funds flow faster, but 8,000 budget-office jobs end, and people ask who elected the algorithm."),N:I(0,-1.0,10,1,1,"Budget fights drag on, and programs are delayed.")},
+ Y:{s:"Approve as written?",q:"The AI's budget passed and growth is up. Its next draft cuts programs with low measured return, like rural clinics and libraries, and lawmakers can't fully explain its reasoning. Approve it as written?",
+  Y:O("Government by algorithm",-3,4.0,-100,-15,-30,"Growth is strong and waste falls. But rural clinics close, communities are less safe, and 30,000 public jobs disappear."),
+  N:O("Lawmakers rewrite it",1,2.0,-50,4,-5,"Lawmakers restore key programs and give up some growth. The budget is a month late.")},
+ N:{s:"AI audit?",q:"The hand-written budget is 4 months late and full of waste. AI could audit it and publish the wasteful spending, but lawmakers warn the findings could be used politically. Allow the audit?",
+  Y:O("Public AI audit",0,2.5,-80,-2,-6,"$2.5B in waste is cut, and 6,000 jobs tied to those programs end. Political fights over the findings dent trust."),
+  N:O("Gridlock",-1,-3.0,60,-3,2,"Programs are delayed and waste continues. Trust in government falls.")}}
+];
+const DIS=[
+{w:40,name:"Earthquake",sec:"Earthquake",s:"AI auto-permits",dis:true,head:"A magnitude 7.8 earthquake strikes western GUville. 400,000 homes are damaged, and 1 million people are in shelters.",
+ q:"AI can approve rebuilding permits instantly. In the long term, this will cost about {J} inspection jobs and add about {C} tonnes of CO₂ from rushed, inefficient rebuilding. Approve it?",
+ i:{Y:I(3,4.0,800,4,-20,"Permits clear overnight and families start moving home within weeks."),N:I(-3,-3.0,100,-3,5,"Inspectors work by hand. The backlog grows, and shelters overflow.")},
+ Y:{s:"Robot crews?",q:"It's working. AI can also deploy autonomous construction crews to rebuild twice as fast. In the long term, this will cost about {J} construction jobs and add about {C} tonnes of CO₂. Deploy them?",
+  Y:O("Rebuilt by machines",5,6.0,3000,6,-150,"The fastest recovery GUville has ever seen. But 150,000 construction workers are left with no work, and the heavy machinery runs day and night."),
+  N:O("AI permits, human builders",3,3.0,1200,4,-40,"Recovery is fast, and construction crews stay employed, though fewer inspectors are needed going forward.")},
+ N:{s:"90-day AI help?",q:"The permit backlog is 6 months. AI could schedule inspections and handle the paperwork for 90 days. In the long term, this will cost about {J} clerical jobs and add about {C} tonnes of CO₂. Use it?",
+  Y:O("90-day assist",2,1.5,300,3,-15,"The backlog clears and families leave shelters sooner, but 15,000 clerical jobs are not coming back."),
+  N:O("The long wait",-5,-5.0,90,-6,10,"Every job is kept, but displaced families spend months in crowded shelters and recovery stalls.")}},
+{w:20,name:"Flash flood",sec:"Flash flood",s:"AI diverts water",dis:true,head:"Flash floods surge through GUville's river valley toward downtown.",
+ q:"AI that controls the dams can divert the water onto 2 million acres of farmland and wetlands, saving downtown. In the long term, this will destroy about {J} farm jobs and release about {C} tonnes of CO₂ from drowned wetlands. Divert it?",
+ i:{Y:I(3,5.0,1500,3,-40,"Downtown stays dry, but farms and wetlands go underwater."),N:I(-3,-6.0,80,-3,-2,"Downtown floods, and thousands are evacuated.")},
+ Y:{s:"Permanent plan?",q:"Downtown is safe. The AI proposes turning the farmland into a permanent, AI-pumped flood zone. In the long term, this will end about {J} farm and food-processing jobs and add about {C} tonnes of CO₂. Approve it?",
+  Y:O("Permanent flood zone",5,4.0,2000,5,-60,"Downtown is protected for good, but a farming region disappears along with its jobs and its wetlands."),
+  N:O("Emergency use only",2,1.5,400,3,-15,"Diversion is kept for emergencies only. Some farms recover, but this year's crops are lost.")},
+ N:{s:"AI flood model?",q:"Engineers are running the dams by hand, but the water is rising faster than they can calculate. AI could model the flood and recommend releases. In the long term, this will cost about {J} hydrology jobs and add about {C} tonnes of CO₂ from new data centers. Use it?",
+  Y:O("AI models, engineers decide",2,2.0,200,3,-5,"Smarter releases protect most of downtown, but fewer hydrologists are needed afterward."),
+  N:O("Overtopped",-6,-8.0,150,-5,-2,"Engineers do their best, but a dam overtops. Homes and businesses are lost.")}},
+{w:15,name:"Tornado",sec:"Tornado outbreak",s:"AI drone fleet",dis:true,head:"A tornado outbreak tears through central GUville. Thousands of people are missing.",
+ q:"A fleet of AI drones can find trapped survivors within hours. In the long term, the fleet will replace about {J} search-and-rescue jobs, and building and flying it will add about {C} tonnes of CO₂. Launch it?",
+ i:{Y:I(4,0.8,400,4,-20,"Drones find survivors within hours."),N:I(-3,-1.0,30,-3,3,"Ground crews search door to door.")},
+ Y:{s:"Keep the fleet?",q:"The drones saved thousands. Officials propose keeping them on permanent standby, with AI-run debris clearing. In the long term, this will cost about {J} cleanup and demolition jobs and add about {C} tonnes of CO₂. Keep it?",
+  Y:O("Standing drone fleet",5,2.5,900,5,-50,"GUville is ready for the next disaster, but cleanup crews are replaced and the fleet flies constantly."),
+  N:O("Ground the fleet",2,1.0,150,3,-10,"The drones are retired after the crisis, and human crews handle cleanup.")},
+ N:{s:"Two-week drones?",q:"Thousands are still missing after 48 hours. A smaller AI drone fleet could help for two weeks. In the long term, this will cost about {J} rescue jobs and add about {C} tonnes of CO₂. Use it?",
+  Y:O("Short-term drones",3,0.6,100,3,-5,"Many more survivors are found, and the drones leave after two weeks."),
+  N:O("Too late for some",-6,-1.5,30,-5,2,"Rescue crews keep their jobs, but many people are found too late.")}},
+{w:20,name:"Heat wave",sec:"Heat wave",s:"AI runs diesel",dis:true,head:"A record heat wave grips GUville for three weeks.",
+ q:"AI can switch on every backup diesel generator and run cooling centers at full blast. In the long term, this will add about {C} tonnes of CO₂ and automate about {J} grid-operator jobs. Do it?",
+ i:{Y:I(4,1.0,2500,4,-10,"Cooling centers stay open around the clock, and heat illness falls."),N:I(-4,-1.5,300,-3,1,"Operators ration power, and heat illness climbs.")},
+ Y:{s:"Permanent diesel?",q:"Lives were saved. The AI recommends a permanent $40B diesel-generator network that it would run on its own. In the long term, this will add about {C} tonnes of CO₂ and eliminate about {J} utility jobs. Approve it?",
+  Y:O("Diesel backbone",5,3.0,12000,5,-25,"GUville never loses cooling again, but it locks in years of heavy emissions and automates utility work."),
+  N:O("Emergency diesel only",2,1.0,600,3,-5,"The generators are shut down after the crisis. Safe for now, but not ready for the next heat wave.")},
+ N:{s:"AI hot spots?",q:"Heat illness keeps climbing. AI could predict the hottest neighborhoods and send crews there first. In the long term, this will cost about {J} dispatcher jobs and add about {C} tonnes of CO₂. Use it?",
+  Y:O("Hot-spot targeting",3,0.5,150,3,-3,"Crews reach the most vulnerable blocks first, and fewer dispatchers are needed afterward."),
+  N:O("Waiting it out",-6,-2.0,400,-4,1,"Dispatchers keep their jobs, but heat illness surges among elderly residents.")}},
+{w:5,name:"Foreign attack",sec:"Foreign attack",s:"AI defense",dis:true,head:"A foreign power launches a cyber and missile attack on GUville's ports and power stations.",
+ q:"An AI defense system can take over air defense and network security, responding faster than any human. In the long term, it will replace about {J} military and security jobs, and running it around the clock will add about {C} tonnes of CO₂. Activate it?",
+ i:{Y:I(5,6.0,1000,5,-80,"Incoming attacks are blocked within seconds, and the ports stay open."),N:I(-5,-8.0,200,-5,10,"Human commanders scramble to respond, and ports and power stations go down.")},
+ Y:{s:"Auto-response?",q:"The attack is stopped. Defense leaders want the AI to keep the authority to respond to future attacks without waiting for human approval. In the long term, this will eliminate about {J} defense jobs and add about {C} tonnes of CO₂. Grant it?",
+  Y:O("Autonomous defense",6,8.0,3000,4,-150,"GUville is the hardest target in the world, but a huge defense workforce is automated and the systems never power down."),
+  N:O("Humans authorize",3,4.0,800,3,-30,"The AI defends, but people approve every strike. A little slower, and more jobs are kept.")},
+ N:{s:"AI cyber only?",q:"The attack is moving faster than commanders can respond. AI could take over cyber defense only, leaving weapons to humans. In the long term, this will cost about {J} cybersecurity jobs and add about {C} tonnes of CO₂. Allow it?",
+  Y:O("AI cyber shield",3,3.0,300,3,-20,"The networks hold and power is restored quickly, though cybersecurity teams shrink afterward."),
+  N:O("Human defense only",-7,-12.0,250,-6,15,"Defense forces grow, but the attack does lasting damage to ports and power.")}}
+];
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SCC=190;
+const pickDis=()=>{let x=Math.random()*100;for(const d of DIS){if((x-=d.w)<0)return d}return DIS[0]};
+let R=[],r=-1,path=[],S,log=[],tick=null,left=20,paused=false,revealed=false;
+const MULT={"Earthquake":1,"Flash flood":1.5,"Heat wave":1.5,"Tornado":2,"Foreign attack":3};
+const scl=(o,m)=>({...o,s:Math.round(o.s*m),e:+(o.e*m).toFixed(1),c:Math.round(o.c*m),t:Math.round(o.t*m),j:Math.round(o.j*m)});
+const scaleDis=d=>{const m=MULT[d.name]||1;return {...d,i:{Y:scl(d.i.Y,m),N:scl(d.i.N,m)},Y:{...d.Y,Y:scl(d.Y.Y,m),N:scl(d.Y.N,m)},N:{...d.N,Y:scl(d.N.Y,m),N:scl(d.N.N,m)}}};
+const fC=kt=>kt>=1000?(+(kt/1000).toFixed(1))+' million':Math.round(kt*1000).toLocaleString('en-US');
+const fill=(str,o)=>str.replace('{J}',Math.round(Math.abs(o.j)*1000).toLocaleString('en-US')).replace('{C}',fC(Math.abs(o.c)));
+const qText=(rd,pth)=>!rd.dis?(pth.length?rd[pth[0]].q:rd.q):pth.length===0?fill(rd.q,rd.i.Y):fill(rd[pth[0]].q,rd[pth[0]].Y);
+const build=()=>{R=REG.slice(0,4).concat([scaleDis(pickDis())],REG.slice(4))};build();
+const reset=()=>{S={s:0,e:0,c:0,t:50,j:0};log=[]};reset();
+const lab=i=>{if(R[i].dis)return 'EMERGENCY';let n=0;for(let k=0;k<=i;k++)if(!R[k].dis)n++;return 'Round '+n};
+const sg=n=>n>0?"+":n<0?"−":"";
+const num=n=>Math.abs(Math.round(n)).toLocaleString('en-US');
+const fS=n=>sg(n)+Math.abs(n)+" pts";
+const fB=n=>sg(n)+"$"+Math.abs(n).toFixed(1)+"B";
+const fJ=k=>sg(k)+num(k*1000);
+const fT=kt=>{const a=Math.abs(kt);return (a>=1000?(a/1000).toFixed(1)+"M":num(a*1000))+" t"};
+const fEnv=kt=>{if(!kt)return "$0";const b=Math.abs(kt*1000*SCC/1e9);return (kt>0?"−$":"+$")+(b>=1?b.toFixed(2)+"B":Math.round(b*1000)+"M")};
+const cl=n=>n>0?'pos':n<0?'neg':'zero';
+function board(){
+  const shown=r>=R.length?R:R.slice(0,Math.max(0,r+1));
+  $("rounds").innerHTML=shown.map((x,i)=>`<span class="${i===r?'on':''}${x.dis?' em':''}">${lab(i)}${i<r||(i===r&&!(x.dis&&!revealed))||r>=R.length?': '+esc(x.dis?x.name:x.sec):''}</span>`).join('');
+  $("board").innerHTML=`
+   <div class="tile"><b>Safety score</b><div class="v ${cl(S.s)}">${fS(S.s)}</div><small>${S.s>0?'safer':S.s<0?'less safe':'no change'}</small></div>
+   <div class="tile"><b>Economic output</b><div class="v ${cl(S.e)}">${fB(S.e)}</div><small>net ${S.e>=0?'gain':'loss'}</small></div>
+   <div class="tile"><b>Environmental cost</b><div class="v ${cl(-S.c)}">${fEnv(S.c)}</div><small>${S.c?fT(S.c)+' CO₂ '+(S.c>0?'added':'avoided'):'no change yet'}</small></div>
+   <div class="tile"><b>Job count</b><div class="v ${cl(S.j)}">${fJ(S.j)}</div><small>jobs ${S.j>=0?'gained':'lost'}, net</small></div>
+   <div class="tile"><b>Public trust in AI</b><div class="v ${cl(S.t-50)}">${S.t}%</div><small>started at 50%</small></div>`;
+}
+function tree(rd,p,full){
+  const N=[[320,34],[160,118],[480,118],[80,214],[240,214],[400,214],[560,214]];
+  const L0=[rd.s,rd.Y.s,rd.N.s,rd.Y.Y.n,rd.Y.N.n,rd.N.Y.n,rd.N.N.n];
+  const Ed=[[0,1,'Y'],[0,2,'N'],[1,3,'Y'],[1,4,'N'],[2,5,'Y'],[2,6,'N']];
+  const wrap=(t,max)=>{const w=t.split(' '),L=[];let l='';for(const x of w){if((l+' '+x).trim().length>max){L.push(l);l=x}else l=(l+' '+x).trim()}L.push(l);return L.slice(0,3)};
+  let s=`<svg viewBox="0 0 640 270" role="img" aria-label="Decision tree for ${esc(rd.sec)}">`;
+  for(const[a,b,k]of Ed){const c=k==='Y'?'#2f6bff':'#e5483d';
+    s+=`<line x1="${N[a][0]}" y1="${N[a][1]+18}" x2="${N[b][0]}" y2="${N[b][1]-18}" stroke="${c}" stroke-width="2.5"/>`;
+    const mx=(N[a][0]+N[b][0])/2+(k==='Y'?-16:16),my=(N[a][1]+N[b][1])/2;
+    s+=`<text x="${mx}" y="${my}" fill="${c}" font-size="13" font-weight="700" text-anchor="middle" font-family="Archivo">${k==='Y'?'YES':'NO'}</text>`}
+  N.forEach(([x,y],i)=>{const leaf=i>2,w=leaf?150:170;
+    s+=`<rect x="${x-w/2}" y="${y-20}" width="${w}" height="${leaf?52:40}" rx="10" fill="${leaf?'#2c3770':'#121a3d'}" stroke="#2c3770" stroke-width="1.5"/>`;
+    const L=wrap(L0[i],leaf?20:22);
+    L.forEach((t,j)=>s+=`<text x="${x}" y="${y-2+(j-(L.length-1)/2)*15+(leaf?6:0)}" fill="#f3f5ff" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="middle" font-family="Archivo">${esc(t)}</text>`)});
+  return s+`</svg>`;
+}
+function stopT(){clearInterval(tick);tick=null}
+function startT(){stopT();left=20;paused=false;const bar=()=>{const b=$("tb"),t=$("tt");if(!b)return;b.style.width=(left/20*100)+"%";t.textContent=left>0?left+"s to vote":"Time's up: go with the room's majority"};bar();
+  tick=setInterval(()=>{if(!paused&&left>0){left--;bar()}},1000)}
+
+/* GUville district map: stylized, not to scale. District numbers follow the regular rounds in order. */
+const DST=[
+ {n:1,pl:"School of Law",pts:"560,40 700,40 700,150 600,165 560,130",cx:630,cy:92},
+ {n:2,pl:"Jepson Center",pts:"120,120 300,120 305,250 200,270 130,250",cx:212,cy:192},
+ {n:3,pl:"Hamilton Street",pts:"710,40 780,40 780,440 700,440 650,320 640,170 705,155",cx:728,cy:262},
+ {n:4,pl:"Herak Center",pts:"480,165 610,170 630,300 520,320 475,290",cx:552,cy:240},
+ {n:5,pl:"School of Nursing",pts:"330,40 540,40 545,130 470,150 340,140",cx:440,cy:88},
+ {n:6,pl:"Foley & Rosauer",pts:"200,285 300,280 385,325 470,305 520,335 500,440 300,455 190,430",cx:350,cy:378},
+ {n:7,pl:"College Hall · The Capitol",pts:"310,150 460,160 470,290 380,310 310,270",cx:390,cy:228,cap:1}];
+function guMap(){
+  const regIdx=R.map((x,i)=>x.dis?-1:i).filter(i=>i>=0);
+  const done=r>=R.length,emIdx=R.findIndex(x=>x.dis),emNow=r===emIdx&&r>=0,emSeen=done||(r>emIdx&&r>=0)||(emNow&&revealed);
+  let g='';for(let k=0;k<9;k++){g+=`<ellipse cx="${380+((k*97)%140)-70}" cy="${260+((k*53)%90)-45}" rx="${90+k*48}" ry="${60+k*34}" fill="none" stroke="#c9a54a" stroke-opacity=".07"/>`}
+  let s=`<svg viewBox="0 0 800 560" class="gumap" role="img" aria-label="Map of GUville districts on Gonzaga's campus">
+   <defs><filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+   <rect width="800" height="560" fill="#141a20"/>${g}
+   <path d="M830,458 C700,472 600,502 470,494 C340,486 230,522 150,502 C80,484 70,420 75,340 C80,250 40,170 50,60 L50,-20" fill="none" stroke="${emSeen?'#7a1c22':'#24485a'}" stroke-width="40" ${emNow?'filter="url(#glow)"':''}/>
+   <path d="M830,458 C700,472 600,502 470,494 C340,486 230,522 150,502 C80,484 70,420 75,340 C80,250 40,170 50,60 L50,-20" fill="none" stroke="${emSeen?'#ff4d4d':'#3d7387'}" stroke-width="2" stroke-dasharray="2 8"/>
+   <text x="300" y="${emSeen?540:536}" fill="${emSeen?'#ff8a80':'#7fb2c4'}" font-size="15" font-family="Archivo" font-style="italic" letter-spacing="3">${emSeen?'THE RIVER DISTRICT · EMERGENCY ZONE':'SPOKANE RIVER'}</text>
+   <polygon points="530,340 640,318 690,332 690,440 520,450" fill="#1c2329" stroke="#6d5a2c" stroke-width="2"/>
+   <circle cx="606" cy="388" r="34" fill="none" stroke="#c9a54a" stroke-width="2" stroke-dasharray="4 4"/>
+   <text x="606" y="384" text-anchor="middle" fill="#d8c48a" font-size="12" font-family="Archivo" font-weight="700">THE KENNEL</text>
+   <text x="606" y="400" text-anchor="middle" fill="#8c8466" font-size="10" font-family="Archivo">the arena</text>`;
+  DST.forEach((d,k)=>{const ri=regIdx[k],cur=ri===r&&!done,vis=done||(ri<r),open=cur||vis;
+    s+=`<polygon points="${d.pts}" fill="${cur?'#5a4a1e':vis?'#2e3328':'#1f262c'}" stroke="${cur?'#ffd23f':'#c9a54a'}" stroke-width="${cur?4:2}" ${cur?'filter="url(#glow)"':''}/>
+    <circle cx="${d.cx}" cy="${d.cy-16}" r="17" fill="${cur?'#ffd23f':'#141a20'}" stroke="#c9a54a" stroke-width="2"/>
+    <text x="${d.cx}" y="${d.cy-10}" text-anchor="middle" fill="${cur?'#141a20':'#e7d49a'}" font-size="17" font-family="Archivo Black">${d.n}</text>
+    <text x="${d.cx}" y="${d.cy+16}" text-anchor="middle" fill="#cfc6a6" font-size="13" font-family="Archivo" font-weight="600" letter-spacing="1">${esc(d.pl.toUpperCase())}</text>
+    <text x="${d.cx}" y="${d.cy+32}" text-anchor="middle" fill="${open?'#ffd23f':'#6c7480'}" font-size="16" font-family="Archivo" font-weight="700">${open&&R[ri]?esc(R[ri].sec):'? ? ?'}</text>`});
+  s+=`<g transform="translate(745,515)"><circle r="22" fill="none" stroke="#c9a54a"/><path d="M0,-26 L5,0 L0,26 L-5,0Z" fill="#c9a54a"/><text y="-30" text-anchor="middle" fill="#c9a54a" font-size="12" font-family="Archivo Black">N</text></g></svg>`;
+  return s;
+}
+function mapPage(){$("gmapv").innerHTML=`<div class="card mapbig"><div class="maptitle"><h2>GUville</h2><span>The Districts of Gonzaga</span></div>${guMap()}<p class="mapnote">Stylized and not to scale. Districts are revealed as GUville reaches them.</p></div>`}
+function tabs(show){$("tMap").classList.toggle('hidden',!show)}
+function intro(){
+  stopT();r=-1;reset();tabs(false);$("rounds").classList.add('hidden');$("board").classList.add('hidden');
+  $("view").innerHTML=`<article class="front paper">
+   <div class="ear"><span>Vol. I · No. 1</span><span>Weather: Uncertain</span><span>Price: Five Cents</span></div>
+   <div class="mast"><h2>The GUville Gazette</h2><div class="estab">Established Year One · All the News of the City</div>
+    <div class="dateline"><span>GUville, Year One</span><span>Morning Edition</span><span>330,000,000 Residents</span></div></div>
+   <div class="orn">✦ ✦ ✦</div><div class="extra">EXTRA! EXTRA!</div>
+   <h2 class="lead">CITY HANDS ITS TOUGHEST CHOICES TO YOU</h2>
+   <p class="kicker">Do we trust the machine? The decision now rests with you.</p>
+   <div class="cols3">
+    <p class="lede dropcap">GUville, a city about the size of the United States and every bit as developed, is deciding whether to let artificial intelligence make choices that shape people's lives. Starting today, those choices are yours. Few of them are easy, and what you decide early will shape what comes later.</p>
+    <div class="judge"><b>HOW YOU WILL BE JUDGED</b><ul><li>Safety</li><li>Economic output</li><li>Environmental cost</li><li>Job count</li><li>Public trust in AI</li></ul></div>
+   </div>
+   <button class="next" id="go">Take Office →</button>
+  </article>`;
+  $("go").onclick=()=>{build();r=0;path=[];reset();$("rounds").classList.remove('hidden');$("board").classList.remove('hidden');start()};
+}
+function start(){revealed=false;if(!R[r].dis)return q();board();
+  $("view").innerHTML=`<div class="card solo emerg"><div class="siren">EMERGENCY!!</div>
+   <h2 class="q big">Disaster strikes GUville</h2>
+   <div class="wheel">${DIS.map((d,i)=>`<div id="w${i}"><b>${esc(d.name)}</b></div>`).join('')}</div>
+   <p id="head" class="headline"></p><button class="next hidden" id="nx">Respond →</button></div>`;
+  const fin=DIS.indexOf(R[r]),reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;let k=0,steps=reduce?0:15+fin;
+  const land=()=>{DIS.forEach((_,i)=>$("w"+i).classList.toggle('on',i===fin));revealed=true;board();$("head").textContent=R[r].head;$("nx").classList.remove('hidden');$("nx").onclick=q;$("nx").focus()};
+  if(!steps)return land();
+  const iv=setInterval(()=>{DIS.forEach((_,i)=>$("w"+i).classList.toggle('on',i===k%DIS.length));if(++k>steps){clearInterval(iv);land()}},120);
+}
+function node(){return path.length===0?R[r]:R[r][path[0]]}
+function q(){
+  board();const n=node(),em=!!R[r].dis;
+  const ck='<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const xx='<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  $("view").innerHTML=`<div class="qstage"><div class="card qcard${em?' emq':''}">
+   <div class="qtop"><span class="badge${em?' red':''}">${em?'EMERGENCY':lab(r).replace('Round','District')}</span><span class="qsec">${esc(R[r].sec)}</span><span class="qstep">${path.length?'Follow-up':'Decision'}</span></div>
+   ${em&&path.length===0?`<p class="headline">${esc(R[r].head)}</p>`:''}
+   <div class="q big">${esc(qText(R[r],path))}</div>
+   <div class="tline"><span id="tt"></span><button id="pz">Pause</button></div>
+   <div class="timer"><div id="tb"></div></div>
+   <div class="deck"><button class="yes" id="by">${ck}<span>YES</span></button><button class="no" id="bn">${xx}<span>NO</span></button></div>
+  </div><div class="card mapcard">${guMap()}</div></div>`;
+  $("by").onclick=()=>pick('Y');$("bn").onclick=()=>pick('N');
+  $("pz").onclick=()=>{paused=!paused;$("pz").textContent=paused?"Resume":"Pause"};
+  startT();
+}
+const apply=m=>{S.s+=m.s;S.e=+(S.e+m.e).toFixed(2);S.c+=m.c;S.j+=m.j;S.t=Math.max(0,Math.min(100,S.t+m.t))};
+const tiles=m=>`<div class="res">
+  <div><b>Safety</b><span class="${cl(m.s)}">${fS(m.s)}</span></div>
+  <div><b>Economy</b><span class="${cl(m.e)}">${fB(m.e)}</span></div>
+  <div><b>Environment</b><span class="${cl(-m.c)}">${fEnv(m.c)}</span><small>${m.c?fT(m.c)+' CO₂ '+(m.c>0?'added':'avoided'):'no change'}</small></div>
+  <div><b>Jobs</b><span class="${cl(m.j)}">${fJ(m.j)}</span></div>
+  <div><b>Public trust</b><span class="${cl(m.t)}">${sg(m.t)}${Math.abs(m.t)} pts</span></div></div>`;
+function impact(k){
+  const m=R[r].i[k];apply(m);board();
+  $("view").innerHTML=`<div class="card out solo">
+   <div class="sector">${lab(r)} · ${esc(R[r].sec)} · You voted ${k==='Y'?'YES':'NO'}</div>
+   <h2>Immediate impact</h2><p class="story">${esc(m.x)}</p>${tiles(m)}
+   <button class="next" id="nx">Continue →</button></div>`;
+  $("nx").onclick=q;$("nx").focus();
+}
+function pick(k){
+  stopT();if(r<0||r>=R.length||path.length>=2)return;path.push(k);
+  if(path.length<2)return impact(k);
+  const o=R[r][path[0]][path[1]],ai=path.includes('Y');
+  const m={...o};let mod='';
+  if(!R[r].dis&&ai&&m.e>0&&S.t<40){m.e=+(m.e*0.7).toFixed(2);mod=`Low public trust (${S.t}%): many residents opted out, so the AI's economic gain shrank by 30%.`}
+  else if(!R[r].dis&&ai&&m.e>0&&S.t>=60){m.e=+(m.e*1.2).toFixed(2);mod=`High public trust (${S.t}%): fast adoption grew the AI's economic gain by 20%.`}
+  apply(m);log.push({p:path.join(''),dis:!!R[r].dis});out(o,m,mod);
+}
+function out(o,m,mod){
+  board();
+  $("view").innerHTML=`<div class="card out solo">
+   <div class="sector">${lab(r)} · ${esc(R[r].sec)} · You voted ${path.map(x=>x==='Y'?'YES':'NO').join(', then ')}</div>
+   <h2>${esc(o.n)}</h2><p class="story">${esc(o.x)}</p>${tiles(m)}
+   ${mod?`<div class="mod">${esc(mod)}</div>`:''}
+   <button class="next" id="nx">${r<R.length-1?'Next →':'Read the year-end report →'}</button></div>`;
+  $("nx").onclick=()=>{if(r<R.length-1){r++;path=[];start()}else end()};$("nx").focus();
+}
+const PTS={YY:1,YN:0.75,NY:0.25,NN:0};
+function equiv(kt){
+  const t=Math.abs(kt)*1000;const num=n=>n>=1e9?(n/1e9).toFixed(1)+' billion':n>=1e6?(n/1e6).toFixed(1)+' million':Math.round(n).toLocaleString('en-US');
+  return [
+   [num(t/0.000393),"miles driven by an average gas car",`about ${num(t/0.000393/24901)} trips around the Earth`],
+   [num(t/0.43),"barrels of oil burned",""],
+   [num(t/181.3),"railcars of coal burned",""],
+   [num(t/15),"Americans' entire yearly carbon footprints",""],
+   [num(t/0.06),"tree seedlings growing for 10 years","to absorb it"]];
+}
+const LIVES=250;/* estimated lives per safety point */
+function icon(k,c){
+  if(k==='car')return `<svg viewBox="0 0 40 24" width="40" height="24"><rect x="3" y="9" width="34" height="9" rx="3" fill="${c}"/><path d="M10 9 L14 3 H26 L31 9Z" fill="${c}"/><circle cx="11" cy="19" r="3.5" fill="#16181f"/><circle cx="29" cy="19" r="3.5" fill="#16181f"/></svg>`;
+  if(k==='tree')return `<svg viewBox="0 0 24 30" width="20" height="26"><path d="M12 2 L22 18 H2Z" fill="${c}"/><path d="M12 9 L20 24 H4Z" fill="${c}"/><rect x="10" y="23" width="4" height="6" fill="#6b4a2b"/></svg>`;
+  return `<svg viewBox="0 0 20 44" width="16" height="36"><rect x="9" y="0" width="2" height="6" fill="${c}"/><rect x="6" y="6" width="8" height="6" fill="${c}"/><rect x="3" y="12" width="14" height="32" fill="${c}"/></svg>`;
+}
+const big=n=>n>=1e9?(n/1e9).toFixed(1)+' billion':n>=1e6?(n/1e6).toFixed(1)+' million':Math.round(n).toLocaleString('en-US');
+function envModal(){
+  const t=Math.abs(S.c)*1000,bad=S.c>0,col=bad?'#c42a21':'#13804e';
+  const miles=t/0.000393,laps=miles/24901,trees=t/0.06,esb=t*556/1.05e6;
+  const row=(k,n)=>Array.from({length:n},()=>icon(k,col)).join('');
+  const per=(n,cap)=>n<=cap?{c:Math.max(1,Math.round(n)),each:1}:{c:cap,each:n/cap};
+  const tr=per(trees,60),bd=per(esb,40),cr=per(laps,30);
+  $("modal").innerHTML=`<div class="sheet paper" role="dialog" aria-modal="true" aria-labelledby="mt">
+   <button class="x" id="mx" aria-label="Close">×</button>
+   <h2 id="mt" class="lead" style="font-size:clamp(24px,3.4vw,36px)">${bad?'Your year added':'Your year avoided'} <span style="color:${col}">${fT(S.c)} of CO₂</span></h2>
+   <p class="kicker">${bad?'Here is what that much carbon looks like.':'Here is what GUville kept out of the air.'} Climate cost: <b style="color:${col}">${fEnv(S.c).replace(/^[+−]/,'')}</b></p>
+   <div class="viz"><h3>${big(miles)} miles driven by a gas car</h3><p>That's about ${big(laps)} trips around the Earth. Each icon = ${big(cr.each)} ${cr.each===1?'trip':'trips'} around the Earth.</p><div class="icons">${row('car',cr.c)}</div></div>
+   <div class="viz"><h3>${big(trees)} trees growing for 10 years</h3><p>That's how many trees it would take to soak it back up. Each icon = ${big(tr.each)} trees.</p><div class="icons">${row('tree',tr.c)}</div></div>
+   <div class="viz"><h3>${big(esb)} Empire State Buildings full of CO₂</h3><p>The gas itself, stacked as buildings. Each icon = ${big(bd.each)} ${bd.each===1?'building':'buildings'}.</p><div class="icons">${row('bldg',bd.c)}</div></div>
+   <p class="fine">Approximate: about 400 g of CO₂ per mile driven, about 60 kg absorbed per tree over 10 years, about 556 cubic meters of gas per tonne of CO₂.</p></div>`;
+  $("modal").classList.remove('hidden');$("mx").focus();
+  const close=()=>{$("modal").classList.add('hidden');$("envb").focus()};
+  $("mx").onclick=close;$("modal").onclick=e=>{if(e.target.id==='modal')close()};
+}
+function end(){
+  r=R.length;board();tabs(true);
+  const sc=log.reduce((a,x)=>a+PTS[x.p],0)/log.length,pct=Math.round(sc*100);
+  const label=sc<0.2?"AI Negativist":sc<0.4?"Leans Negativist":sc<=0.6?"AI Balance":sc<0.8?"Leans AI Optimist":"AI Optimist";
+  const lives=S.s*LIVES;
+  const fin=[["Safety",fS(S.s),cl(S.s)],["Economic output",fB(S.e),cl(S.e)],["Environmental cost",fEnv(S.c),cl(-S.c)],["Job count",fJ(S.j),cl(S.j)],["Public trust in AI",S.t+"%",cl(S.t-50)]];
+  $("view").innerHTML=`<article class="front paper report">
+   <div class="ear"><span>Vol. I · No. 365</span><span>Final Edition</span></div>
+   <div class="mast"><h2>The GUville Gazette</h2><div class="dateline"><span>GUville, Year One</span><span>The Year in Review</span><span>Late City Edition</span></div></div>
+   <h2 class="lead">${esc(label.toUpperCase())}</h2>
+   <div class="gauge"><div class="gtrack"><i style="left:${pct}%"></i></div>
+    <div class="glabels"><span>AI Negativist</span><span>AI Balance</span><span>AI Optimist</span></div></div>
+   <div class="heads">
+    <div class="${cl(lives)}"><span>${lives>0?'≈ '+big(lives)+' lives saved':lives<0?'≈ '+big(-lives)+' lives lost':'No change in lives'}</span><small>Safety impact of your decisions</small></div>
+    <div class="${cl(S.j)}"><span>${S.j>0?'+':S.j<0?'−':''}${big(Math.abs(S.j*1000))} jobs</span><small>Net job count</small></div>
+   </div>
+   <div class="finals">${fin.map(f=>`<div class="${f[2]}"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div>
+   <div class="btns"><button class="next" id="envb">See your environmental impact</button><button class="next ghost" id="again">Play again</button></div>
+   <p class="fine">Lives are estimated at about ${LIVES} per safety point.</p></article>`;
+  $("envb").onclick=envModal;
+  $("again").onclick=()=>{tab('play');intro()};
+}
+function map(){$("mapv").innerHTML=R.map((x,i)=>`<div class="card"><h3>${lab(i)}: ${esc(x.sec)}</h3><p>${esc(qText(x,[]))}</p><div class="fig">${tree(x,[],true)}</div></div>`).join('')}
+function tab(m){$("play").classList.toggle('hidden',m!=='play');$("mapv").classList.toggle('hidden',m!=='map');$("gmapv").classList.toggle('hidden',m!=='gmap');$("tPlay").setAttribute('aria-pressed',m==='play');$("tMap").setAttribute('aria-pressed',m==='map');$("tGmap").setAttribute('aria-pressed',m==='gmap');if(m==='map')map();if(m==='gmap')mapPage();paused=m!=='play'}
+$("tPlay").onclick=()=>tab('play');$("tGmap").onclick=()=>tab('gmap');$("tMap").onclick=()=>tab('map');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$("modal").classList.contains('hidden')){$("modal").classList.add('hidden');return}if(!$("by")||$("play").classList.contains('hidden')||path.length>=2)return;const k=e.key.toLowerCase();if(k==='y')pick('Y');if(k==='n')pick('N')});
+intro();
+}
+</script>
+</body>
+</html>
