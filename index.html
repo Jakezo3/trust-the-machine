@@ -508,7 +508,7 @@ function equiv(kt){
    [num(t/15),"Americans' entire yearly carbon footprints",""],
    [num(t/0.06),"tree seedlings growing for 10 years","to absorb it"]];
 }
-const LIVES=250;/* estimated lives per safety point */
+const LIVES=5000;/* estimated lives per safety point (US-sized city) */
 function icon(k,c){
   if(k==='car')return `<svg viewBox="0 0 40 24" width="40" height="24"><rect x="3" y="9" width="34" height="9" rx="3" fill="${c}"/><path d="M10 9 L14 3 H26 L31 9Z" fill="${c}"/><circle cx="11" cy="19" r="3.5" fill="#16181f"/><circle cx="29" cy="19" r="3.5" fill="#16181f"/></svg>`;
   if(k==='tree')return `<svg viewBox="0 0 24 30" width="20" height="26"><path d="M12 2 L22 18 H2Z" fill="${c}"/><path d="M12 9 L20 24 H4Z" fill="${c}"/><rect x="10" y="23" width="4" height="6" fill="#6b4a2b"/></svg>`;
