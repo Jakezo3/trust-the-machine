@@ -195,6 +195,33 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
 .maptitle{text-align:center;margin-bottom:10px}.maptitle h2{font-size:clamp(34px,5vw,54px);color:#e7d49a;letter-spacing:.3em}.maptitle span{color:#a99a6a;letter-spacing:.25em;font-size:13px;text-transform:uppercase}
 .mapnote{text-align:center;color:#8c8466;font-size:13px;margin:8px 0 0}
 @media(max-width:860px){.qstage{grid-template-columns:minmax(0,1fr)}}
+body{background:radial-gradient(ellipse 90% 60% at 50% -8%,#2a3a86 0%,rgba(14,20,48,0) 60%),radial-gradient(#ffffff0d 1px,transparent 1px) 0 0/22px 22px,#0e1430;background-attachment:fixed}
+.top h1{text-shadow:0 4px 24px rgba(255,210,63,.18)}
+.rounds span{border:1px solid var(--line);background:rgba(24,32,74,.7)}
+.rounds span.on{box-shadow:0 0 0 4px rgba(255,210,63,.2)}
+.tile{position:relative;background:rgba(24,32,74,.72);border:1px solid #2c3770;backdrop-filter:blur(6px);padding:14px 16px 12px}
+.tile .ico{position:absolute;top:12px;right:12px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--mute)}
+.tile.t-pos{border-color:rgba(60,207,142,.45)}.tile.t-pos .ico{color:var(--good)}
+.tile.t-neg{border-color:rgba(255,122,112,.45)}.tile.t-neg .ico{color:var(--bad)}
+.tile.bump{animation:bump .7s ease-out}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.05);box-shadow:0 0 0 6px rgba(255,210,63,.25)}100%{transform:scale(1)}}
+.glass{background:linear-gradient(160deg,#1c2552,#141b3f);border:1px solid #2c3770;position:relative;overflow:hidden}
+.stamp{display:inline-block;font-family:"Archivo Black",sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--hi);border:2px solid var(--hi);border-radius:6px;padding:3px 8px;margin-bottom:12px;transform:rotate(-2deg)}
+.glass h2{font-size:clamp(28px,3.2vw,40px);margin:10px 0 10px}
+.glass .story{color:#d7dcf5;font-size:18px;line-height:1.55}
+.res{gap:10px;margin-top:20px}
+.res div{position:relative;border:1px solid #2c3770;border-radius:14px;padding:12px 12px 12px}
+.res div .ico{width:20px;height:20px;margin-bottom:6px}
+.res span{font-size:22px}
+.res .r-pos{background:rgba(60,207,142,.1);border-color:rgba(60,207,142,.45)}.res .r-pos span,.res .r-pos .ico{color:var(--good)}
+.res .r-neg{background:rgba(255,122,112,.1);border-color:rgba(255,122,112,.45)}.res .r-neg span,.res .r-neg .ico{color:var(--bad)}
+.res .r-zero span{color:var(--mute)}
+.next{border-radius:999px;padding:0 26px;min-height:50px;box-shadow:0 5px 0 #b8901a;transition:transform .12s,filter .12s}
+.next:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.paper .next{box-shadow:none}
+.mod{background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);border-radius:12px;padding:10px 14px}
+.timer div{transition:width 1s linear,background .3s}
 </style>
 </head>
 <body>
@@ -326,7 +353,7 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SCC=190;
 const pickDis=()=>{let x=Math.random()*100;for(const d of DIS){if((x-=d.w)<0)return d}return DIS[0]};
-let R=[],r=-1,path=[],S,log=[],tick=null,left=20,paused=false,revealed=false;
+let prev=null,R=[],r=-1,path=[],S,log=[],tick=null,left=20,paused=false,revealed=false;
 const MULT={"Earthquake":1,"Flash flood":1.5,"Heat wave":1.5,"Tornado":2,"Foreign attack":3};
 const scl=(o,m)=>({...o,s:Math.round(o.s*m),e:+(o.e*m).toFixed(1),c:Math.round(o.c*m),t:Math.round(o.t*m),j:Math.round(o.j*m)});
 const scaleDis=d=>{const m=MULT[d.name]||1;return {...d,i:{Y:scl(d.i.Y,m),N:scl(d.i.N,m)},Y:{...d.Y,Y:scl(d.Y.Y,m),N:scl(d.Y.N,m)},N:{...d.N,Y:scl(d.N.Y,m),N:scl(d.N.N,m)}}};
@@ -334,7 +361,7 @@ const fC=kt=>kt>=1000?(+(kt/1000).toFixed(1))+' million':Math.round(kt*1000).toL
 const fill=(str,o)=>str.replace('{J}',Math.round(Math.abs(o.j)*1000).toLocaleString('en-US')).replace('{C}',fC(Math.abs(o.c)));
 const qText=(rd,pth)=>!rd.dis?(pth.length?rd[pth[0]].q:rd.q):pth.length===0?fill(rd.q,rd.i.Y):fill(rd[pth[0]].q,rd[pth[0]].Y);
 const build=()=>{R=REG.slice(0,4).concat([scaleDis(pickDis())],REG.slice(4))};build();
-const reset=()=>{S={s:0,e:0,c:0,t:50,j:0};log=[]};reset();
+const reset=()=>{S={s:0,e:0,c:0,t:50,j:0};log=[];prev=null};reset();
 const lab=i=>{if(R[i].dis)return 'EMERGENCY';let n=0;for(let k=0;k<=i;k++)if(!R[k].dis)n++;return 'Round '+n};
 const sg=n=>n>0?"+":n<0?"−":"";
 const num=n=>Math.abs(Math.round(n)).toLocaleString('en-US');
@@ -344,15 +371,24 @@ const fJ=k=>sg(k)+num(k*1000);
 const fT=kt=>{const a=Math.abs(kt);return (a>=1000?(a/1000).toFixed(1)+"M":num(a*1000))+" t"};
 const fEnv=kt=>{if(!kt)return "$0";const b=Math.abs(kt*1000*SCC/1e9);return (kt>0?"−$":"+$")+(b>=1?b.toFixed(2)+"B":Math.round(b*1000)+"M")};
 const cl=n=>n>0?'pos':n<0?'neg':'zero';
+const ICO={
+ s:'<path d="M12 2.5l7.5 3v5.6c0 4.6-3.2 8.4-7.5 10.4-4.3-2-7.5-5.8-7.5-10.4V5.5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ e:'<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',
+ c:'<path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z"/><path d="M5 19l8-8"/>',
+ j:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>',
+ t:'<path d="M12 20.5s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.7-8 10.6-8 10.6z"/>'};
+const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 function board(){
   const shown=r>=R.length?R:R.slice(0,Math.max(0,r+1));
   $("rounds").innerHTML=shown.map((x,i)=>`<span class="${i===r?'on':''}${x.dis?' em':''}">${lab(i)}${i<r||(i===r&&!(x.dis&&!revealed))||r>=R.length?': '+esc(x.dis?x.name:x.sec):''}</span>`).join('');
-  $("board").innerHTML=`
-   <div class="tile"><b>Safety score</b><div class="v ${cl(S.s)}">${fS(S.s)}</div><small>${S.s>0?'safer':S.s<0?'less safe':'no change'}</small></div>
-   <div class="tile"><b>Economic output</b><div class="v ${cl(S.e)}">${fB(S.e)}</div><small>net ${S.e>=0?'gain':'loss'}</small></div>
-   <div class="tile"><b>Environmental cost</b><div class="v ${cl(-S.c)}">${fEnv(S.c)}</div><small>${S.c?fT(S.c)+' CO₂ '+(S.c>0?'added':'avoided'):'no change yet'}</small></div>
-   <div class="tile"><b>Job count</b><div class="v ${cl(S.j)}">${fJ(S.j)}</div><small>jobs ${S.j>=0?'gained':'lost'}, net</small></div>
-   <div class="tile"><b>Public trust in AI</b><div class="v ${cl(S.t-50)}">${S.t}%</div><small>started at 50%</small></div>`;
+  const bp=k=>prev&&prev[k]!==S[k]?' bump':'';
+  const T=[["s","Safety score",fS(S.s),cl(S.s),S.s>0?'safer':S.s<0?'less safe':'no change'],
+   ["e","Economic output",fB(S.e),cl(S.e),'net '+(S.e>=0?'gain':'loss')],
+   ["c","Environmental cost",fEnv(S.c),cl(-S.c),S.c?fT(S.c)+' CO₂ '+(S.c>0?'added':'avoided'):'no change yet'],
+   ["j","Job count",fJ(S.j),cl(S.j),'jobs '+(S.j>=0?'gained':'lost')+', net'],
+   ["t","Public trust in AI",S.t+"%",cl(S.t-50),'started at 50%']];
+  $("board").innerHTML=T.map(([k,l,v,c,sm])=>`<div class="tile t-${c}${bp(k)}">${ic(k)}<b>${l}</b><div class="v ${c}">${v}</div><small>${esc(sm)}</small></div>`).join('');
+  prev={...S};
 }
 function tree(rd,p,full){
   const N=[[320,34],[160,118],[480,118],[80,214],[240,214],[400,214],[560,214]];
@@ -371,7 +407,7 @@ function tree(rd,p,full){
   return s+`</svg>`;
 }
 function stopT(){clearInterval(tick);tick=null}
-function startT(){stopT();left=20;paused=false;const bar=()=>{const b=$("tb"),t=$("tt");if(!b)return;b.style.width=(left/20*100)+"%";t.textContent=left>0?left+"s to vote":"Time's up: go with the room's majority"};bar();
+function startT(){stopT();left=20;paused=false;const bar=()=>{const b=$("tb"),t=$("tt");if(!b)return;b.style.width=(left/20*100)+"%";b.style.background=left<=5?"#ff5a4f":"";t.textContent=left>0?left+"s to vote":"Time's up: go with the room's majority"};bar();
   tick=setInterval(()=>{if(!paused&&left>0){left--;bar()}},1000)}
 
 function tabs(show){$("tPlay").classList.toggle('hidden',!show);$("tMap").classList.toggle('hidden',!show)}
@@ -420,17 +456,13 @@ function q(){
   startT();
 }
 const apply=m=>{S.s+=m.s;S.e=+(S.e+m.e).toFixed(2);S.c+=m.c;S.j+=m.j;S.t=Math.max(0,Math.min(100,S.t+m.t))};
-const tiles=m=>`<div class="res">
-  <div><b>Safety</b><span class="${cl(m.s)}">${fS(m.s)}</span></div>
-  <div><b>Economy</b><span class="${cl(m.e)}">${fB(m.e)}</span></div>
-  <div><b>Environment</b><span class="${cl(-m.c)}">${fEnv(m.c)}</span><small>${m.c?fT(m.c)+' CO₂ '+(m.c>0?'added':'avoided'):'no change'}</small></div>
-  <div><b>Jobs</b><span class="${cl(m.j)}">${fJ(m.j)}</span></div>
-  <div><b>Public trust</b><span class="${cl(m.t)}">${sg(m.t)}${Math.abs(m.t)} pts</span></div></div>`;
+const tiles=m=>{const L=[["s","Safety",fS(m.s),cl(m.s),""],["e","Economy",fB(m.e),cl(m.e),""],["c","Environment",fEnv(m.c),cl(-m.c),m.c?fT(m.c)+' CO₂ '+(m.c>0?'added':'avoided'):'no change'],["j","Jobs",fJ(m.j),cl(m.j),""],["t","Public trust",sg(m.t)+Math.abs(m.t)+" pts",cl(m.t),""]];
+  return `<div class="res">${L.map(([k,l,v,c,sm])=>`<div class="r-${c}">${ic(k)}<b>${l}</b><span>${v}</span>${sm?`<small>${sm}</small>`:''}</div>`).join('')}</div>`};
 function impact(k){
   const m=R[r].i[k];apply(m);board();
-  $("view").innerHTML=`<div class="card out solo">
-   <div class="sector">${lab(r)} · ${esc(R[r].sec)} · You voted ${k==='Y'?'YES':'NO'}</div>
-   <h2>Immediate impact</h2><p class="story">${esc(m.x)}</p>${tiles(m)}
+  $("view").innerHTML=`<div class="card out solo glass">
+   <div class="stamp">Immediate impact</div><div class="sector">${lab(r)} · ${esc(R[r].sec)} · You voted ${k==='Y'?'YES':'NO'}</div>
+   <h2>${k==='Y'?'You said yes.':'You said no.'}</h2><p class="story">${esc(m.x)}</p>${tiles(m)}
    <button class="next" id="nx">Continue →</button></div>`;
   $("nx").onclick=q;$("nx").focus();
 }
@@ -445,8 +477,8 @@ function pick(k){
 }
 function out(o,m,mod){
   board();
-  $("view").innerHTML=`<div class="card out solo">
-   <div class="sector">${lab(r)} · ${esc(R[r].sec)} · You voted ${path.map(x=>x==='Y'?'YES':'NO').join(', then ')}</div>
+  $("view").innerHTML=`<div class="card out solo glass">
+   <div class="stamp">Outcome</div><div class="sector">${lab(r)} · ${esc(R[r].sec)} · You voted ${path.map(x=>x==='Y'?'YES':'NO').join(', then ')}</div>
    <h2>${esc(o.n)}</h2><p class="story">${esc(o.x)}</p>${tiles(m)}
    ${mod?`<div class="mod">${esc(mod)}</div>`:''}
    <button class="next" id="nx">${r<R.length-1?'Next →':'Read the year-end report →'}</button></div>`;
