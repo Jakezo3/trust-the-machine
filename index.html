@@ -244,7 +244,7 @@ body{background:radial-gradient(ellipse 90% 60% at 50% -8%,#2a3a86 0%,rgba(14,20
   </div>
   <div id="mapv" class="map hidden"></div>
   <div id="modal" class="modal hidden"></div>
-  <p class="note">GUville is a fictional city, and every outcome is invented: each is a plausible result of the choices made, not a real event. Environmental cost prices carbon at $190 per tonne of CO₂. Year-end comparisons are approximate.</p>
+  <p class="note">GUville is a fictional city, and every outcome is invented: each is a plausible result of the choices made, not a real event. AI environmental cost counts only CO₂ from choices that use AI, priced at $190 per tonne of CO₂. Year-end comparisons are approximate.</p>
 </div>
 <script>
 {
@@ -375,7 +375,9 @@ const reset=()=>{S={s:0,e:0,c:0,t:50,j:0};log=[];prev=null};reset();
 const lab=i=>{if(R[i].dis)return 'EMERGENCY';let n=0;for(let k=0;k<=i;k++)if(!R[k].dis)n++;return 'Round '+n};
 const sg=n=>n>0?"+":n<0?"−":"";
 const num=n=>Math.abs(Math.round(n)).toLocaleString('en-US');
-const fS=n=>sg(n)+Math.abs(n)+" pts";
+const SPCT=0.5;/* % safer per safety point */
+const fS=n=>sg(n)+(+(Math.abs(n)*SPCT).toFixed(1))+"%";
+const sW=n=>n>0?"safer":n<0?"less safe":"no change";
 const fB=n=>{const a=Math.abs(n);return sg(n)+"$"+(a<1?Math.round(a*1000)+"M":(+a.toFixed(1))+"B")};
 const fJ=k=>{const v=Math.abs(k*1000);return sg(k)+(v>=1e6?(+(v/1e6).toFixed(2))+'M':num(v))};
 const fT=kt=>{const a=Math.abs(kt);return (a>=1000?(a/1000).toFixed(1)+"M":num(a*1000))+" t"};
@@ -392,9 +394,9 @@ function board(){
   const shown=r>=R.length?R:R.slice(0,Math.max(0,r+1));
   $("rounds").innerHTML=shown.map((x,i)=>`<span class="${i===r?'on':''}${x.dis?' em':''}">${lab(i)}${i<r||(i===r&&!(x.dis&&!revealed))||r>=R.length?': '+esc(x.dis?x.name:x.sec):''}</span>`).join('');
   const bp=k=>prev&&prev[k]!==S[k]?' bump':'';
-  const T=[["s","Safety score",fS(S.s),cl(S.s),S.s>0?'safer':S.s<0?'less safe':'no change'],
+  const T=[["s","Safety",fS(S.s),cl(S.s),sW(S.s)],
    ["e","Economic output",fB(S.e),cl(S.e),'net '+(S.e>=0?'gain':'loss')],
-   ["c","Environmental cost",fEnv(S.c),cl(-S.c),S.c?fT(S.c)+' CO₂ '+(S.c>0?'added':'avoided'):'no change yet'],
+   ["c","AI environmental cost",fEnv(S.c),cl(-S.c),S.c?fT(S.c)+' CO₂ from AI':'no AI used yet'],
    ["j","Job count",fJ(S.j),cl(S.j),'jobs '+(S.j>=0?'gained':'lost')+', net'],
    ["t","Public trust in AI",S.t+"%",cl(S.t-50),'started at 50%']];
   $("board").innerHTML=T.map(([k,l,v,c,sm])=>`<div class="tile t-${c}${bp(k)}">${ic(k)}<b>${l}</b><div class="v ${c}">${v}</div><small>${esc(sm)}</small></div>`).join('');
@@ -432,7 +434,7 @@ function intro(){
    <p class="kicker">Do we trust the machine? The decision now rests with you.</p>
    <div class="cols3">
     <p class="lede dropcap">GUville, a city about the size of the United States and every bit as developed, is deciding whether to let artificial intelligence make choices that shape people's lives. Starting today, those choices are yours. Few of them are easy, and what you decide early will shape what comes later.</p>
-    <div class="judge"><b>HOW YOU WILL BE JUDGED</b><ul><li>Safety</li><li>Economic output</li><li>Environmental cost</li><li>Job count</li><li>Public trust in AI</li></ul></div>
+    <div class="judge"><b>HOW YOU WILL BE JUDGED</b><ul><li>Safety (% safer)</li><li>Economic output</li><li>AI environmental cost</li><li>Job count</li><li>Public trust in AI</li></ul></div>
    </div>
    <button class="next" id="go">Take Office →</button>
   </article>`;
@@ -466,12 +468,12 @@ function q(){
   startT();
 }
 const apply=m=>{S.s+=m.s;S.e=+(S.e+m.e).toFixed(2);S.c+=m.c;S.j+=m.j;S.t=Math.max(0,Math.min(100,S.t+m.t))};
-const tiles=m=>{const L=[["s","Safety",fS(m.s),cl(m.s),""],["e","Economy",fB(m.e),cl(m.e),""],["c","Environment",fEnv(m.c),cl(-m.c),m.c?fT(m.c)+' CO₂ '+(m.c>0?'added':'avoided')+(m.ai?', incl. AI data centers':''):'no change'],["j","Jobs",fJ(m.j),cl(m.j),""],["t","Public trust",sg(m.t)+Math.abs(m.t)+" pts",cl(m.t),""]];
+const tiles=m=>{const L=[["s","Safety",fS(m.s),cl(m.s),sW(m.s)],["e","Economy",fB(m.e),cl(m.e),""],["c","AI env. cost",fEnv(m.c),cl(-m.c),m.ai?fT(m.c)+' CO₂ from AI':'no AI used'],["j","Jobs",fJ(m.j),cl(m.j),""],["t","Public trust",sg(m.t)+Math.abs(m.t)+" pts",cl(m.t),""]];
   return `<div class="res">${L.map(([k,l,v,c,sm])=>`<div class="r-${c}">${ic(k)}<b>${l}</b><span>${v}</span>${sm?`<small>${sm}</small>`:''}</div>`).join('')}</div>`};
 const AIC=100;/* thousand tonnes CO2 from AI data centers per YES vote */
 const aiUse=m=>({...m,c:Math.max(m.c,0)+AIC,ai:1});
 function impact(k){
-  const m=k==='Y'?aiUse(R[r].i[k]):R[r].i[k];apply(m);board();
+  const m=k==='Y'?aiUse(R[r].i[k]):{...R[r].i[k],c:0};apply(m);board();
   $("view").innerHTML=`<div class="card out solo glass">
    <div class="stamp">Immediate impact</div><div class="sector">${lab(r)} · ${esc(R[r].sec)} · You voted ${k==='Y'?'YES':'NO'}</div>
    <h2>${k==='Y'?'You said yes.':'You said no.'}</h2><p class="story">${esc(m.x)}</p>${tiles(m)}
@@ -482,7 +484,7 @@ function pick(k){
   stopT();if(r<0||r>=R.length||path.length>=2)return;path.push(k);
   if(path.length<2)return impact(k);
   const o=R[r][path[0]][path[1]],ai=path.includes('Y');
-  const m=k==='Y'?aiUse(o):{...o};let mod='';
+  const m=k==='Y'?aiUse(o):{...o,c:0};let mod='';
   if(!R[r].dis&&ai&&m.e>0&&S.t<40){m.e=+(m.e*0.7).toFixed(2);mod=`Low public trust (${S.t}%): many residents opted out, so the AI's economic gain shrank by 30%.`}
   else if(!R[r].dis&&ai&&m.e>0&&S.t>=60){m.e=+(m.e*1.2).toFixed(2);mod=`High public trust (${S.t}%): fast adoption grew the AI's economic gain by 20%.`}
   apply(m);log.push({p:path.join(''),dis:!!R[r].dis});out(o,m,mod);
@@ -514,6 +516,7 @@ function icon(k,c){
 }
 const big=n=>n>=1e9?(n/1e9).toFixed(1)+' billion':n>=1e6?(n/1e6).toFixed(1)+' million':Math.round(n).toLocaleString('en-US');
 function envModal(){
+  if(!S.c){$("modal").innerHTML=`<div class="sheet paper" role="dialog" aria-modal="true" aria-labelledby="mt"><button class="x" id="mx" aria-label="Close">×</button><h2 id="mt" class="lead" style="font-size:clamp(24px,3.4vw,36px)">No AI, no AI emissions</h2><p class="kicker">GUville never switched an AI on this year, so AI added no CO₂.</p></div>`;$("modal").classList.remove('hidden');$("mx").focus();const close=()=>{$("modal").classList.add('hidden');$("envb").focus()};$("mx").onclick=close;$("modal").onclick=e=>{if(e.target.id==='modal')close()};return}
   const t=Math.abs(S.c)*1000,bad=S.c>0,col=bad?'#c42a21':'#13804e';
   const miles=t/0.000393,laps=miles/24901,trees=t/0.06,esb=t*556/1.05e6;
   const row=(k,n)=>Array.from({length:n},()=>icon(k,col)).join('');
@@ -521,7 +524,7 @@ function envModal(){
   const tr=per(trees,60),bd=per(esb,40),cr=per(laps,30);
   $("modal").innerHTML=`<div class="sheet paper" role="dialog" aria-modal="true" aria-labelledby="mt">
    <button class="x" id="mx" aria-label="Close">×</button>
-   <h2 id="mt" class="lead" style="font-size:clamp(24px,3.4vw,36px)">${bad?'Your year added':'Your year avoided'} <span style="color:${col}">${fT(S.c)} of CO₂</span></h2>
+   <h2 id="mt" class="lead" style="font-size:clamp(24px,3.4vw,36px)">${S.c?'Your AI use added':'Your year used no AI, so it added no AI'} <span style="color:${col}">${fT(S.c)} of CO₂</span></h2>
    <p class="kicker">${bad?'Here is what that much carbon looks like.':'Here is what GUville kept out of the air.'} Climate cost: <b style="color:${col}">${fEnv(S.c).replace(/^[+−]/,'')}</b></p>
    <div class="viz"><h3>${big(miles)} miles driven by a gas car</h3><p>That's about ${big(laps)} trips around the Earth. Each icon = ${big(cr.each)} ${cr.each===1?'trip':'trips'} around the Earth.</p><div class="icons">${row('car',cr.c)}</div></div>
    <div class="viz"><h3>${big(trees)} trees growing for 10 years</h3><p>That's how many trees it would take to soak it back up. Each icon = ${big(tr.each)} trees.</p><div class="icons">${row('tree',tr.c)}</div></div>
@@ -536,7 +539,7 @@ function end(){
   const sc=log.reduce((a,x)=>a+PTS[x.p],0)/log.length,pct=Math.round(sc*100);
   const label=sc<0.2?"AI Negativist":sc<0.4?"Leans Negativist":sc<=0.6?"AI Balance":sc<0.8?"Leans AI Optimist":"AI Optimist";
   const lives=S.s*LIVES;
-  const fin=[["Safety",fS(S.s),cl(S.s)],["Economic output",fB(S.e),cl(S.e)],["Environmental cost",fEnv(S.c),cl(-S.c)],["Job count",fJ(S.j),cl(S.j)],["Public trust in AI",S.t+"%",cl(S.t-50)]];
+  const fin=[["Safety",fS(S.s),cl(S.s)],["Economic output",fB(S.e),cl(S.e)],["AI environmental cost",fEnv(S.c),cl(-S.c)],["Job count",fJ(S.j),cl(S.j)],["Public trust in AI",S.t+"%",cl(S.t-50)]];
   $("view").innerHTML=`<article class="front paper report">
    <div class="ear"><span>Vol. I · No. 365</span><span>Final Edition</span></div>
    <div class="mast"><h2>The GUville Gazette</h2><div class="dateline"><span>GUville, Year One</span><span>The Year in Review</span><span>Late City Edition</span></div></div>
@@ -548,8 +551,8 @@ function end(){
     <div class="${cl(S.j)}"><span>${S.j>0?'+':S.j<0?'−':''}${big(Math.abs(S.j*1000))} jobs</span><small>Net job count</small></div>
    </div>
    <div class="finals">${fin.map(f=>`<div class="${f[2]}"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div>
-   <div class="btns"><button class="next" id="envb">See your environmental impact</button><button class="next ghost" id="again">Play again</button></div>
-   <p class="fine">Lives are estimated at about ${LIVES} per safety point.</p></article>`;
+   <div class="btns"><button class="next" id="envb">See AI's environmental impact</button><button class="next ghost" id="again">Play again</button></div>
+   <p class="fine">Lives are estimated at about ${(LIVES/SPCT).toLocaleString("en-US")} per 1% change in safety.</p></article>`;
   $("envb").onclick=envModal;
   $("again").onclick=()=>{tab('play');intro()};
 }
