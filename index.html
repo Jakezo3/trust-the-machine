@@ -337,15 +337,15 @@ const DIS=[
  N:{s:"Two-week drones?",q:"Thousands are still missing after 48 hours. A smaller AI drone fleet could help for two weeks. In the long term, this will cost about {J} rescue jobs and add about {C} tonnes of CO₂. Use it?",
   Y:O("Short-term drones",3,0.6,100,3,-5,"Many more survivors are found, and the drones leave after two weeks."),
   N:O("Too late for some",-6,-1.5,30,-5,2,"Rescue crews keep their jobs, but many people are found too late.")}},
-{w:20,name:"Heat wave",sec:"Heat wave",s:"AI runs diesel",dis:true,head:"A record heat wave grips GUville for three weeks.",
- q:"AI can switch on every backup diesel generator and run cooling centers at full blast. In the long term, this will add about {C} tonnes of CO₂ and automate about {J} grid-operator jobs. Do it?",
- i:{Y:I(4,1.0,2500,4,-10,"Cooling centers stay open around the clock, and heat illness falls."),N:I(-4,-1.5,300,-3,1,"Operators ration power, and heat illness climbs.")},
- Y:{s:"Permanent diesel?",q:"Lives were saved. The AI recommends a permanent $40B diesel-generator network that it would run on its own. In the long term, this will add about {C} tonnes of CO₂ and eliminate about {J} utility jobs. Approve it?",
-  Y:O("Diesel backbone",5,3.0,12000,5,-25,"GUville never loses cooling again, but it locks in years of heavy emissions and automates utility work."),
-  N:O("Emergency diesel only",2,1.0,600,3,-5,"The generators are shut down after the crisis. Safe for now, but not ready for the next heat wave.")},
- N:{s:"AI hot spots?",q:"Heat illness keeps climbing. AI could predict the hottest neighborhoods and send crews there first. In the long term, this will cost about {J} dispatcher jobs and add about {C} tonnes of CO₂. Use it?",
-  Y:O("Hot-spot targeting",3,0.5,150,3,-3,"Crews reach the most vulnerable blocks first, and fewer dispatchers are needed afterward."),
-  N:O("Waiting it out",-6,-2.0,400,-4,1,"Dispatchers keep their jobs, but heat illness surges among elderly residents.")}},
+{w:20,name:"Hurricane",sec:"Hurricane",s:"AI evacuation",dis:true,head:"A Category 4 hurricane is 48 hours from GUville's southeast coast. 6 million people live in its path.",
+ q:"AI can take over the evacuation, rerouting every highway, bus and train in real time and deciding who leaves first. In the long term, this will automate about {J} emergency-management jobs and add about {C} tonnes of CO₂. Let it run the evacuation?",
+ i:{Y:I(4,1.0,800,4,-10,"Traffic keeps moving, and millions get out ahead of the storm."),N:I(-4,-1.5,300,-3,1,"Officials run the evacuation by hand, and highways jam for hours.")},
+ Y:{s:"Concrete seawall?",q:"Everyone got out safely. The AI now proposes rebuilding the coast behind a massive concrete seawall with AI-run storm gates. In the long term, this will cost about {J} fishing and tourism jobs and add about {C} tonnes of CO₂. Approve it?",
+  Y:O("Concrete coast",5,3.0,6000,5,-25,"The coast is protected from future storms, but its beaches, its wetlands, and the fishing and tourism jobs that depended on them disappear."),
+  N:O("Evacuations only",2,1.0,400,3,-5,"The AI is kept for evacuations only. The coast rebuilds slowly and stays exposed to the next storm.")},
+ N:{s:"AI routes traffic?",q:"The roads are gridlocked and the storm is 24 hours out. AI could take over traffic signals and reroute drivers. In the long term, this will cost about {J} traffic-control jobs and add about {C} tonnes of CO₂. Use it?",
+  Y:O("AI clears the roads",3,0.5,150,3,-3,"Traffic starts moving and most people get out in time, but fewer traffic-control staff are needed afterward."),
+  N:O("Stuck on the highway",-6,-2.0,400,-4,1,"Every job is kept, but thousands of people are still on the road when the storm hits.")}},
 {w:5,name:"Foreign attack",sec:"Foreign attack",s:"AI defense",dis:true,head:"A foreign power launches a cyber and missile attack on GUville's ports and power stations.",
  q:"An AI defense system can take over air defense and network security, responding faster than any human. In the long term, it will replace about {J} military and security jobs, and running it around the clock will add about {C} tonnes of CO₂. Activate it?",
  i:{Y:I(5,6.0,1000,5,-80,"Incoming attacks are blocked within seconds, and the ports stay open."),N:I(-5,-8.0,200,-5,10,"Human commanders scramble to respond, and ports and power stations go down.")},
@@ -361,7 +361,7 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const SCC=190;
 const pickDis=()=>{let x=Math.random()*100;for(const d of DIS){if((x-=d.w)<0)return d}return DIS[0]};
 let prev=null,R=[],r=-1,path=[],S,log=[],tick=null,left=20,paused=false,revealed=false;
-const MULT={"Earthquake":1,"Flash flood":1.5,"Heat wave":1.5,"Tornado":2,"Foreign attack":3};
+const MULT={"Earthquake":1,"Flash flood":1.5,"Hurricane":1.5,"Tornado":2,"Foreign attack":3};
 const scl=(o,m)=>({...o,s:Math.round(o.s*m),e:+(o.e*m).toFixed(1),c:Math.round(o.c*m),t:Math.round(o.t*m),j:Math.round(o.j*m)});
 const scaleDis=d=>{const m=MULT[d.name]||1;return {...d,i:{Y:scl(d.i.Y,m),N:scl(d.i.N,m)},Y:{...d.Y,Y:scl(d.Y.Y,m),N:scl(d.Y.N,m)},N:{...d.N,Y:scl(d.N.Y,m),N:scl(d.N.N,m)}}};
 const fC=kt=>kt>=1000?(+(kt/1000).toFixed(1))+' million':Math.round(kt*1000).toLocaleString('en-US');
