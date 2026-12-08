@@ -459,13 +459,9 @@ function q(){
    <div class="qtop"><span class="badge${em?' red':''}">${em?'EMERGENCY':lab(r)}</span><span class="qsec">${esc(R[r].sec)}</span><span class="qstep">${path.length?'Follow-up':'Decision'}</span></div>
    ${em&&path.length===0?`<p class="headline">${esc(R[r].head)}</p>`:''}
    <div class="q big">${esc(qText(R[r],path))}</div>
-   <div class="tline"><span id="tt"></span><button id="pz">Pause</button></div>
-   <div class="timer"><div id="tb"></div></div>
    <div class="deck"><button class="yes" id="by">${ck}<span>YES</span></button><button class="no" id="bn">${xx}<span>NO</span></button></div>
   </div></div>`;
   $("by").onclick=()=>pick('Y');$("bn").onclick=()=>pick('N');
-  $("pz").onclick=()=>{paused=!paused;$("pz").textContent=paused?"Resume":"Pause"};
-  startT();
 }
 const apply=m=>{S.s+=m.s;S.e=+(S.e+m.e).toFixed(2);S.c+=m.c;S.j+=m.j;S.t=Math.max(0,Math.min(100,S.t+m.t))};
 const tiles=m=>{const L=[["s","Safety",fS(m.s),cl(m.s),sW(m.s)],["e","Economy",fB(m.e),cl(m.e),""],["c","AI env. cost",fEnv(m.c),cl(-m.c),m.ai?fT(m.c)+' CO₂ from AI':'no AI used'],["j","Jobs",fJ(m.j),cl(m.j),""],["t","Public trust",sg(m.t)+Math.abs(m.t)+" pts",cl(m.t),""]];
