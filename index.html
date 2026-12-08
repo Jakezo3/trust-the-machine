@@ -378,7 +378,7 @@ const num=n=>Math.abs(Math.round(n)).toLocaleString('en-US');
 const SPCT=0.5;/* % safer per safety point */
 const fS=n=>sg(n)+(+(Math.abs(n)*SPCT).toFixed(1))+"%";
 const sW=n=>n>0?"safer":n<0?"less safe":"no change";
-const fB=n=>{const a=Math.abs(n);return sg(n)+"$"+(a<1?Math.round(a*1000)+"M":(+a.toFixed(1))+"B")};
+const fB=n=>{const a=Math.abs(n);if(!n)return "$0";return sg(n)+"$"+(a<1?Math.round(a*1000)+"M":(+a.toFixed(1))+"B")};
 const fJ=k=>{const v=Math.abs(k*1000);return sg(k)+(v>=1e6?(+(v/1e6).toFixed(2))+'M':num(v))};
 const fT=kt=>{const a=Math.abs(kt);return (a>=1000?(a/1000).toFixed(1)+"M":num(a*1000))+" t"};
 const fEnv=kt=>{if(!kt)return "$0";const b=Math.abs(kt*1000*SCC/1e9);return (kt>0?"−$":"+$")+(b>=1?b.toFixed(2)+"B":Math.round(b*1000)+"M")};
