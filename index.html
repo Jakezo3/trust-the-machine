@@ -229,6 +229,7 @@ body{background:radial-gradient(ellipse 90% 60% at 50% -8%,#2a3a86 0%,rgba(14,20
 @keyframes land{0%{transform:scale(1.25)}100%{transform:scale(1.08)}}
 .dname{font-family:"Archivo Black",sans-serif;font-size:0;color:#ffd23f;text-transform:uppercase;letter-spacing:.04em;line-height:1;text-shadow:0 0 24px rgba(255,210,63,.5)}
 .dname.show{font-size:clamp(40px,7vw,72px);margin:6px 0 4px}
+.oscore{text-align:center;font-size:clamp(20px,2.6vw,28px);margin:0 0 10px}.oscore b{font-size:1.5em}
 </style>
 </head>
 <body>
@@ -540,8 +541,9 @@ function end(){
    <div class="ear"><span>Vol. I · No. 365</span><span>Final Edition</span></div>
    <div class="mast"><h2>The GUville Gazette</h2><div class="dateline"><span>GUville, Year One</span><span>The Year in Review</span><span>Late City Edition</span></div></div>
    <h2 class="lead">${esc(label.toUpperCase())}</h2>
+   <p class="oscore">AI optimist score: <b>${pct}</b> / 100</p>
    <div class="gauge"><div class="gtrack"><i style="left:${pct}%"></i></div>
-    <div class="glabels"><span>AI Negativist</span><span>AI Balance</span><span>AI Optimist</span></div></div>
+    <div class="glabels"><span>0 · AI Negativist</span><span>50 · AI Balance</span><span>100 · AI Optimist</span></div></div>
    <div class="heads">
     <div class="${cl(lives)}"><span>${lives>0?'≈ '+big(lives)+' lives saved':lives<0?'≈ '+big(-lives)+' lives lost':'No change in lives'}</span><small>Safety impact of your decisions</small></div>
     <div class="${cl(S.j)}"><span>${S.j>0?'+':S.j<0?'−':''}${big(Math.abs(S.j*1000))} jobs</span><small>Net job count</small></div>
